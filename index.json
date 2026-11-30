@@ -102,6 +102,22 @@
           "sha256": "0135fa1cf605fa68ae16cee3536d48cf1b53c25f309e5c426a7d874c6bcec90e"
         }
       ]
+    },
+    {
+      "id": "amnweb.todo",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "Todo",
+      "description": "Tasks on your bar with due dates, priority and reminders, shared by every bar",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-11-30",
+          "sha256": "21ae38e0d27091e2ca2289bcac729f523eb9feb2c31c412f2d035d74f860add4"
+        }
+      ]
     }
   ]
 }
