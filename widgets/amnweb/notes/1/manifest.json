@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.notes",
+  "type": "widget",
+  "title": "Notes",
+  "description": "Quick notes on your bar, shared by every bar and saved as JSON in %LOCALAPPDATA%\\YASB",
+  "version": 1,
+  "released": "2026-11-30"
+}
