@@ -15,6 +15,10 @@ Every bar shows the same list, and a change on one bar shows on all. Tasks are s
 <!-- changes -->
 ## Changes
 
+### Version 2 (2026-11-30)
+
+Fixed: deleting a task no longer breaks the check boxes.
+
 ### Version 1 (2026-11-30)
 
 Initial release
