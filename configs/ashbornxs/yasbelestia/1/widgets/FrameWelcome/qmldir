@@ -1,0 +1,2 @@
+singleton Welcome 1.0 Welcome.qml
+singleton ThemeSettings 1.0 ThemeSettings.qml
