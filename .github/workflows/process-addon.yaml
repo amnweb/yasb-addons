@@ -5,7 +5,7 @@ on:
 
 env:
   PYTHON_VERSION: '3.15'
-  YASB_REF: feat/qtquick-migration
+  YASB_REF: main
 
 jobs:
   process:
