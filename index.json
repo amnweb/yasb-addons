@@ -144,6 +144,22 @@
           "sha256": "92ac7b6c5446c4ca67dea6d59567f130d7a13dc3debde1dcbeeb799e7999e1f5"
         }
       ]
+    },
+    {
+      "id": "ashbornxs.yasbelestia",
+      "type": "config",
+      "author": "ashbornxs",
+      "title": "yasbelestia",
+      "description": "A Caelestia-style frame for Windows, with panels that grow out of it and colours from your wallpaper",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-01",
+          "sha256": "8bfa570444411f4d4a50a0353add578e89fb3d90b7100cd7fb4c0da8fae768ac"
+        }
+      ]
     }
   ]
 }
