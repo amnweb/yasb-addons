@@ -1,0 +1,13 @@
+[
+  {
+    "version": 1,
+    "date": "2026-12-01",
+    "changes": [
+      "A welcome guide on first start, with a check of what the theme needs and its settings, and these notes after each update",
+      "Notes and tasks with dates, priorities and reminders, from the top edge's right end",
+      "A small player under the top edge, pinned from the dashboard's Media page, which now shows the player app",
+      "The CPU temperature on the dashboard on AMD Ryzen, with PawnIO",
+      "Covers that failed to load right after starting are asked for again"
+    ]
+  }
+]
