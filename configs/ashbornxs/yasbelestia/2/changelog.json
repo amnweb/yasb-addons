@@ -1,0 +1,25 @@
+[
+  {
+    "version": 2,
+    "date": "2026-12-02",
+    "changes": [
+      "A new welcome guide, with pictures of where each panel is and animations",
+      "The fonts install themselves on the first start, without administrator rights",
+      "The frame is on the main screen by default; the guide's settings put it on every screen",
+      "Settings for YASB's update check and for hiding the taskbar on its own, which the frame needs",
+      "The komorebi button hides when komorebi isn't installed",
+      "The Pomodoro's buttons stay inside the utilities panel"
+    ]
+  },
+  {
+    "version": 1,
+    "date": "2026-12-01",
+    "changes": [
+      "A welcome guide on first start, with a check of what the theme needs and its settings, and these notes after each update",
+      "Notes and tasks with dates, priorities and reminders, from the top edge's right end",
+      "A small player under the top edge, pinned from the dashboard's Media page, which now shows the player app",
+      "The CPU temperature on the dashboard on AMD Ryzen, with PawnIO",
+      "Covers that failed to load right after starting are asked for again"
+    ]
+  }
+]
