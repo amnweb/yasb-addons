@@ -146,6 +146,27 @@
       ]
     },
     {
+      "id": "amnweb.whkd",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "WHKD Hotkeys",
+      "description": "Shows your whkd hotkeys in one window, where you can filter, add and change them by pressing the keys",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-03",
+          "sha256": "be356cf5eb891e2214ef4519fd327c8437283c906729e0e295a541390f20bba5"
+        }
+      ]
+    },
+    {
       "id": "ashbornxs.yasbelestia",
       "type": "config",
       "author": "ashbornxs",
