@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.whkd",
+  "type": "widget",
+  "title": "WHKD Hotkeys",
+  "description": "Shows your whkd hotkeys in one window, where you can filter, add and change them by pressing the keys",
+  "version": 1,
+  "released": "2026-12-03"
+}
