@@ -1,0 +1,90 @@
+name: Addon command
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+env:
+  PYTHON_VERSION: '3.15'
+
+# It commits index.json, as the index rebuild does
+concurrency:
+  group: rebuild-index
+  cancel-in-progress: false
+
+jobs:
+  command:
+    name: Run the /addons command
+    # Only the owner and the repository's collaborators; anyone else's command is left alone
+    if: >-
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+        github.event.comment.author_association || github.event.issue.author_association) && (
+        (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/addons ')) ||
+        (github.event_name == 'issues' &&
+          (startsWith(github.event.issue.title, '/addons ') || startsWith(github.event.issue.body, '/addons ')))
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run the command
+        id: command
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          python .github/scripts/addon-command.py
+
+      - name: Build index.json
+        run: |
+          python .github/scripts/build-index.py
+
+      - name: Commit and push changes
+        env:
+          MESSAGE: ${{ steps.command.outputs.commit }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add disabled.json index.json
+          git commit -m "$MESSAGE"
+          git pull --rebase origin main
+          git push
+
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file reply.md
+          # An issue opened for the command is done; a comment may be on an issue about something else
+          if [ "$EVENT" = "issues" ]; then
+            gh issue close "$ISSUE_NUMBER"
+          fi
+
+      - name: Reply with the error
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMAND: ${{ steps.command.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$COMMAND" = "failure" ] && [ -s reply.md ]; then
+            gh issue comment "$ISSUE_NUMBER" --body-file reply.md
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "❌ The command stopped before it was saved. See [the run]($RUN_URL)."
+          fi
