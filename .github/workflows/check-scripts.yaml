@@ -1,0 +1,49 @@
+name: Check scripts
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/check-scripts.yaml'
+      - 'tests/**'
+      - 'pyproject.toml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/check-scripts.yaml'
+      - 'tests/**'
+      - 'pyproject.toml'
+
+env:
+  PYTHON_VERSION: '3.15'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Ruff and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install ruff and pytest
+        run: |
+          python -m pip install ruff pytest
+
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Tests
+        run: |
+          python -m pytest

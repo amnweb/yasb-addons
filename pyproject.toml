@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py315"
+# The addons' own files are their authors'
+extend-exclude = ["configs", "layouts", "themes", "widgets"]
+
+[tool.ruff.lint]
+select = ["I", "F", "UP", "G004"]
+fixable = ["ALL"]
+
+[tool.ruff.format]
+docstring-code-format = true
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

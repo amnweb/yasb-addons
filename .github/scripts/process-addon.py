@@ -105,7 +105,7 @@ def download(url: str, field: str) -> bytes:
             urllib.request.Request(url, headers={"User-Agent": "yasb-addons"}), timeout=60
         ) as r:
             return r.read()
-    except (urllib.error.URLError, OSError):
+    except urllib.error.URLError, OSError:
         raise SubmissionError(f"The file in the {field} field could not be downloaded.") from None
 
 
@@ -124,7 +124,7 @@ def read_zip(data: bytes) -> dict[str, bytes]:
             raise SubmissionError(f"The ZIP file has a path outside its folder: {info.filename}")
         try:
             files[name] = archive.read(info)
-        except (RuntimeError, NotImplementedError, OSError, zipfile.BadZipFile):
+        except RuntimeError, NotImplementedError, OSError, zipfile.BadZipFile:
             raise SubmissionError(f"{info.filename} could not be read from the ZIP file.") from None
     if not files:
         raise SubmissionError("The ZIP file is empty.")
@@ -220,8 +220,28 @@ def config_files(files: dict[str, bytes]) -> dict[str, bytes]:
         # With the manifest of a copied built-in widget, YASB would replace the copy when it updates its own
         if filename == MANIFEST and len(folders) == 2 and folders[0] == "widgets" and "." not in folders[1]:
             continue
+        if filename == MANIFEST and len(folders) == 2 and folders[0] in ("widgets", "themes", "layouts"):
+            check_bundled_manifest(file, folders[1], content)
         kept[file] = content
     return kept
+
+
+def check_bundled_manifest(path: str, folder: str, content: bytes) -> None:
+    """The manifest of an addon a config brings must have its folder's name as its id."""
+    try:
+        manifest = json.loads(content.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError) as e:
+        raise SubmissionError(f"{path} is not valid JSON: {e}") from None
+    addon_id = manifest.get("id") if isinstance(manifest, dict) else None
+    if addon_id == folder:
+        return
+    if not isinstance(addon_id, str):
+        raise SubmissionError(f"{path} has no id. Its id must be the name of its folder, `{folder}`.")
+    raise SubmissionError(
+        f"{path} has the id `{addon_id}`, but its folder is `{folder}`. YASB installs an addon in a folder named after "
+        f"its id, so the id and the folder must be the same. Rename the folder to match the id, or change the id to "
+        f"`{folder}`."
+    )
 
 
 def find_addon(login: str, name: str) -> Path | None:
