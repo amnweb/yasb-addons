@@ -74,4 +74,7 @@ body:
         }
         ```
 
+        Files your addon writes, such as its settings, must go in its data folder, as
+        [CONTRIBUTING.md](https://github.com/amnweb/yasb-addons/blob/main/CONTRIBUTING.md) shows.
+
         To publish a new version later, use the **Update an addon** form.

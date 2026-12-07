@@ -208,13 +208,33 @@ People get it with `yasbc addons update`.
 **The id** is your GitHub name, a dot and the addon's name, all in small letters. The addon's name has only letters and
 numbers. The QML file has the same name: `john.weather` needs `Weather.qml`. Only a config needs no such file.
 
-**Full configs:** the widgets, themes and layouts inside need no `manifest.json` of their own. When someone installs your
-config, it replaces theirs. YASB saves theirs first.
+**Full configs:** the widgets, themes and layouts inside need no `manifest.json` of their own. An addon you bring along,
+such as `widgets/john.weather`, can keep its own, but its `id` must be the name of its folder, exactly:
+`"id": "john.weather"`. YASB installs an addon in a folder named after its id. When someone installs your config, it
+replaces theirs. YASB saves theirs first.
 
 **Paths:** a path such as `C:/Users/john/Pictures` works only on your PC. Write this instead:
 
 - In QML: `Environment.value("USERPROFILE") + "/Pictures"`, with `import Yasb` at the top
 - In `config.yaml`: `$env:USERPROFILE/Pictures`
+
+**Saving data:** files your addon writes, such as its settings or a cache, must go in its data folder. Every addon gets
+its own, so addons can't overwrite each other's files, and updates don't touch it:
+
+```qml
+import QtQuick
+import Yasb
+import Yasb.Common
+
+Item {
+    readonly property DataFolder dataFolder: DataFolder {}
+    // %LOCALAPPDATA%\YASB\data\john.weather\state.json
+    readonly property string stateFile: dataFolder.file("state.json")
+}
+```
+
+Read and write it with `FileStore.read(stateFile)` and `FileStore.write(stateFile, text)`. Don't save to a path of your
+own, such as one in `%LOCALAPPDATA%\YASB`, or in your addon's folder, which an update replaces.
 
 **Never share** your `.env` file, it can hold your passwords. `.exe` and `.dll` files are not allowed.
 
