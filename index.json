@@ -182,6 +182,22 @@
       ]
     },
     {
+      "id": "amnweb.tokyonight",
+      "type": "theme",
+      "author": "amnweb",
+      "title": "Tokyo Night",
+      "description": "Tokyo Night in dark mode and Tokyo Night Day in light mode, with a blue accent",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "f6009ccfa1fefbdee136fb0ca31cc5d50396cf33bdd840a12e99752002896ad1"
+        }
+      ]
+    },
+    {
       "id": "amnweb.whkd",
       "type": "widget",
       "author": "amnweb",
