@@ -273,7 +273,13 @@
       "title": "yasbelestia",
       "description": "A Caelestia-style frame for Windows, with panels that grow out of it and colours from your wallpaper",
       "cover": "cover.png",
-      "previews": [],
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
       "versions": [
         {
           "version": 1,
@@ -284,6 +290,11 @@
           "version": 2,
           "released": "2026-12-02",
           "sha256": "0c7e0f3769b3c1e8d4923cc8496264e486ac8406330dc796d68d7fa05aa75c81"
+        },
+        {
+          "version": 3,
+          "released": "2026-12-07",
+          "sha256": "e70ec02846c2c210df24a6bcc4d46fa97f11991a3c0101805880a09f7ba4fbd0"
         }
       ]
     }
