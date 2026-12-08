@@ -13,6 +13,10 @@ Every bar shows the same notes, and a change on one bar shows on all. Notes are 
 <!-- changes -->
 ## Changes
 
+### Version 2 (2026-12-08)
+
+Data is now saved in the widget's own data folder, so it is kept when the addon updates.
+
 ### Version 1 (2026-11-30)
 
 Initial release

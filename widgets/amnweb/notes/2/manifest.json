@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.notes",
+  "type": "widget",
+  "title": "Notes",
+  "description": "Quick notes on your bar, shared by every bar and saved as JSON",
+  "version": 2,
+  "released": "2026-12-08"
+}
