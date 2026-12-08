@@ -172,6 +172,22 @@
       ]
     },
     {
+      "id": "amnweb.rosepine",
+      "type": "theme",
+      "author": "amnweb",
+      "title": "Rosé Pine",
+      "description": "Rosé Pine in dark mode and Rosé Pine Dawn in light mode, with an iris accent",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "2895bad61d940eec539bb3507916b4561d34cff38c3eee19a8f787c281feef5d"
+        }
+      ]
+    },
+    {
       "id": "amnweb.todo",
       "type": "widget",
       "author": "amnweb",
