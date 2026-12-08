@@ -10,7 +10,7 @@ Tasks on your bar. The label shows how many are open; click it to add, edit, tic
 
 Once a day it shows one Windows notification for tasks due today or tomorrow. Turn this off with reminders: false.
 
-Every bar shows the same list, and a change on one bar shows on all. Tasks are saved as JSON in `%LOCALAPPDATA%\YASB\amnweb.todo.json`, or in the file the file option names. The widget reads and writes only that file and sends nothing over the network.
+Every bar shows the same list, and a change on one bar shows on all. Tasks are saved as JSON in `%LOCALAPPDATA%\YASB\data\amnweb.todo\todo.json`, or in the file the file option names. The widget reads and writes only that file and sends nothing over the network.
 
 <!-- changes -->
 ## Changes
