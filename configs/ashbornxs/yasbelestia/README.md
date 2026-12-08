@@ -35,6 +35,24 @@ A welcome guide checks them on the first start.
 <!-- changes -->
 ## Changes
 
+### Version 3 (2026-12-07)
+
+Version 3
+
+- Workspaces from GlazeWM and LeopardWM as well as komorebi, or Windows' virtual desktops without a window manager
+- An app bar under the workspaces (off by default); right-click an app for its details, windows, jump list and actions
+- Utilities panel redone as a control centre like Windows' quick settings, with Windows Update, winget, Scoop and theme updates
+- Notifications grouped by app in stacks, with dismiss buttons and middle-click to dismiss; pop-ups from the same app stack
+- Sound panel with each app's volume, output and microphone devices, and sliders that scroll
+- komorebi's panel lists your whkd hotkeys, searchable, with buttons to edit whkdrc and restart whkd (from amnweb's WHKD Hotkeys)
+- Calendars mark your country's public holidays
+- Settings redone in a sidebar, with changeable shortcuts and a Colours section for the scheme and dark or light mode
+- Performance page reads CPU and GPU temperature, clock, voltage and power through LibreHardwareMonitor with PawnIO
+- Tray icons can be pinned from the panel; the weather's place changes from a pencil on its page
+- Panels use less memory while closed
+- Settings, colour scheme, notes and tasks are kept in YASB's data folder (%LOCALAPPDATA%\YASB\data); the old files move there on the first start
+- Fewer background checks: temperatures are read only while the dashboard shows, external monitors' brightness only at start
+
 ### Version 2 (2026-12-02)
 
 **Welcome guide**
