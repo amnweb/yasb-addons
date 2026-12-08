@@ -15,6 +15,10 @@ Every bar shows the same list, and a change on one bar shows on all. Tasks are s
 <!-- changes -->
 ## Changes
 
+### Version 3 (2026-12-08)
+
+Data is now saved in the widget's own data folder, so it is kept when the addon updates.
+
 ### Version 2 (2026-11-30)
 
 Fixed: deleting a task no longer breaks the check boxes.
