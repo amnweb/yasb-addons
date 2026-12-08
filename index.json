@@ -67,7 +67,8 @@
           "released": "2026-12-08",
           "sha256": "16d996de774b170d7d25a3a04815fe44055be6d2c451a4dcffbb1212a3e47e69"
         }
-      ]
+      ],
+      "disabled": "Maintenance in progress, back soon."
     },
     {
       "id": "amnweb.gruvbox",
