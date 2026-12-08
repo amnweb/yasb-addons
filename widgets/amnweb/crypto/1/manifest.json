@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.crypto",
+  "type": "widget",
+  "title": "Crypto",
+  "description": "Crypto prices on your bar from CoinGecko, with a watchlist, 7-day charts and 1h, 24h and 7d changes",
+  "version": 1,
+  "released": "2026-12-08"
+}
