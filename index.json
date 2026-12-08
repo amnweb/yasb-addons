@@ -70,6 +70,22 @@
       ]
     },
     {
+      "id": "amnweb.nord",
+      "type": "theme",
+      "author": "amnweb",
+      "title": "Nord",
+      "description": "Nord's Polar Night in dark mode and Snow Storm in light mode, with a frost accent",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "eb021494c9b0a184992fd89938d7b9d1ad360e2f39bac43120d5d1e02a4ecac6"
+        }
+      ]
+    },
+    {
       "id": "amnweb.notes",
       "type": "widget",
       "author": "amnweb",
