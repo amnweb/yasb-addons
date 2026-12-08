@@ -143,6 +143,11 @@
           "version": 2,
           "released": "2026-11-30",
           "sha256": "92ac7b6c5446c4ca67dea6d59567f130d7a13dc3debde1dcbeeb799e7999e1f5"
+        },
+        {
+          "version": 3,
+          "released": "2026-12-08",
+          "sha256": "bac3688f3ec31818a6321c51d994450047d4210cf2070de9f4cc22c01aaad1bd"
         }
       ]
     },
