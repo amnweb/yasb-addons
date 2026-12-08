@@ -54,6 +54,25 @@
       ]
     },
     {
+      "id": "amnweb.crypto",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "Crypto",
+      "description": "Crypto prices on your bar from CoinGecko, with a watchlist, 7-day charts and 1h, 24h and 7d changes",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "2759fa7e4e8403c7350c10f437e6e6ec2cbaa7292a7602e3dfcc387c59854af6"
+        }
+      ]
+    },
+    {
       "id": "amnweb.everforest",
       "type": "theme",
       "author": "amnweb",
