@@ -37,6 +37,10 @@ You can delete the file at any time to start fresh. Updating the widget also res
 <!-- changes -->
 ## Changes
 
+### Version 4 (2026-12-08)
+
+Data is now saved in the widget's own data folder, so it is kept when the addon updates.
+
 ### Version 3 (2026-12-01)
 
 The saved session has been moved to `%LOCALAPPDATA%\YASB\amnweb.pomodoro.json`.
