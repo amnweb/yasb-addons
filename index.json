@@ -54,6 +54,22 @@
       ]
     },
     {
+      "id": "amnweb.gruvbox",
+      "type": "theme",
+      "author": "amnweb",
+      "title": "Gruvbox",
+      "description": "Gruvbox dark in dark mode and Gruvbox light in light mode, with an orange accent",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "e3e68c604dc683c55b80eea82ccd1b6f1dc0afe2f6beff13b077587c348f1db2"
+        }
+      ]
+    },
+    {
       "id": "amnweb.hwmonitor",
       "type": "widget",
       "author": "amnweb",
