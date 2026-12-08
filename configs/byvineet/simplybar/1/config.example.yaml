@@ -1,0 +1,47 @@
+# SimplyBar — Example Default Configuration
+# Copy to config.yaml if you want to reset your bar layout.
+update_check: true
+theme: yasb
+
+bars:
+  yasb-bar:
+    layout: bar
+    screens:
+      - '*'
+    edge: top
+    thickness: 36
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: true
+    backdrop: false
+    animation:
+      type: slide
+      duration: 240
+    widgets:
+      left:
+        - weather
+        - clock
+      center:
+        - media
+      right:
+        - systray
+        - battery
+        - statuspill
+        - wallpapers
+        - hotcorners
+
+  yasb-edge-right:
+    layout: edge
+    screens:
+      - '*'
+    edge: right
+    thickness: 2
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: false
+    backdrop: false
+    widgets:
+      center:
+        - controlcenter
