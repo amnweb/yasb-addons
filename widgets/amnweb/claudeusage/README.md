@@ -13,6 +13,10 @@ Your Claude plan limits on the bar: the 5-hour and 7-day use, and weekly model l
 <!-- changes -->
 ## Changes
 
+### Version 2 (2026-12-08)
+
+Data is now saved in the widget's own data folder, so it is kept when the addon updates.
+
 ### Version 1 (2026-11-26)
 
 Initial release
