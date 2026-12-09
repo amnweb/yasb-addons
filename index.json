@@ -316,6 +316,27 @@
           "sha256": "e70ec02846c2c210df24a6bcc4d46fa97f11991a3c0101805880a09f7ba4fbd0"
         }
       ]
+    },
+    {
+      "id": "markox92.orrery",
+      "type": "config",
+      "author": "markox92",
+      "title": "Orrery",
+      "description": "A floating bar of gauge rings, a stacked clock and a dashboard, with nine colour schemes and a settings window to move it to any edge",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-09",
+          "sha256": "094bada309040551b6361aeb1773d1cd54bc0817d295dde5ec0d5d4483d09964"
+        }
+      ]
     }
   ]
 }
