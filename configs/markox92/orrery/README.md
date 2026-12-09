@@ -6,8 +6,6 @@ A floating bar of gauge rings, a stacked clock and a dashboard, with nine colour
 yasbc addons install markox92.orrery
 ```
 
-# Orrery
-
 A floating bar for YASB 3, built from rings and orbits. It starts as a rail on the left edge of the screen and moves
 to any edge from its settings window, with nine colour schemes, each in dark and light.
 
