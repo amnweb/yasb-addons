@@ -340,6 +340,22 @@
       ]
     },
     {
+      "id": "avodahrwx.displays",
+      "type": "widget",
+      "author": "avodahrwx",
+      "title": "Displays: layouts and display settings",
+      "description": "Switch layouts from the bar, and set each monitor's brightness and contrast, resolution, refresh rate, HDR, orientation and main display",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 3,
+          "released": "2026-12-09",
+          "sha256": "76e1d4980c7f76b103a2ce12d89619619f7ee8b0fc82845c2240e1cbe91763e1"
+        }
+      ]
+    },
+    {
       "id": "avodahrwx.prefs",
       "type": "widget",
       "author": "avodahrwx",
