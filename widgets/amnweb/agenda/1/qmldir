@@ -1,0 +1,7 @@
+singleton AgendaStore 1.0 AgendaStore.qml
+Agenda 1.0 Agenda.qml
+CalendarPane 1.0 CalendarPane.qml
+CalendarsPage 1.0 CalendarsPage.qml
+EventEditor 1.0 EventEditor.qml
+EventList 1.0 EventList.qml
+Controls 1.0 Controls.qml

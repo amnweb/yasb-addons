@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.agenda",
+  "type": "widget",
+  "title": "Agenda",
+  "description": "A clock and calendar: your own events with reminders, your Google or other calendars shown read-only from an iCal link, and the next event on the bar",
+  "version": 1,
+  "released": "2026-12-10"
+}
