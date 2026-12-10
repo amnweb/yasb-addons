@@ -359,6 +359,24 @@
           "sha256": "094bada309040551b6361aeb1773d1cd54bc0817d295dde5ec0d5d4483d09964"
         }
       ]
+    },
+    {
+      "id": "video-nomad.lhm",
+      "type": "widget",
+      "author": "video-nomad",
+      "title": "Libre Hardware Monitor",
+      "description": "Show any sensor from LibreHardwareMonitor on the bar and in the popup window",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-09",
+          "sha256": "63bd47bf16ed962f737d21ac8e32122554c834064bf895490908c3e31513018c"
+        }
+      ]
     }
   ]
 }
