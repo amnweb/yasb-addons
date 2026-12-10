@@ -6,9 +6,9 @@ A button that opens one panel for your whole config's settings, offered by its t
 yasbc addons install avodahrwx.prefs
 ```
 
-Prefs is a widget for your [[YASB](https://github.com/amnweb/yasb)](https://github.com/amnweb/yasb) 3 status bar. It adds a button to your status bar that opens a panel for the settings of your whole config: your theme's colors, your bar's border, your widgets' options. You change them in one place, without editing files or knowing which addon a setting belongs to.
+Prefs is a widget for your [YASB](https://github.com/amnweb/yasb) 3 status bar. It adds a button to your status bar that opens a panel for the settings of your whole config: your theme's colors, your bar's border, your widgets' options. You change them in one place, without editing files or knowing which addon a setting belongs to.
 
-**NOTE:** Addon widgets, themes, layouts, must be configured to use the Prefs widget. Prefs does not automatically gather settings; instead, each addon must tell Prefs what settings to make available. Prefs support is easy to add and makes those settings available for addon users from one central location. See [[Prefs for developers](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/DEVELOPERS.md)](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/DEVELOPERS.md).
+**NOTE:** Addon widgets, themes, layouts, must be configured to use the Prefs widget. Prefs does not automatically gather settings; instead, each addon must tell Prefs what settings to make available. Prefs support is easy to add and makes those settings available for addon users from one central location. See [Prefs for developers](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/DEVELOPERS.md).
 
 To use it, add `avodahrwx.prefs` to the widgets of **every** bar in `config.yaml`, then run `yasbc reload`. Addons get their settings through Prefs, so on a bar without it they use their defaults.
 
