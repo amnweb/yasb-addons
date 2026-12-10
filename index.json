@@ -1,6 +1,28 @@
 {
   "addons": [
     {
+      "id": "amnweb.agenda",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "Agenda",
+      "description": "A clock and calendar: your own events with reminders, your Google or other calendars shown read-only from an iCal link, and the next event on the bar",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-10",
+          "sha256": "b686b2c6ae61d47f62b9b39963baeb490d46812a31a6e8fe647bb842344de994"
+        }
+      ]
+    },
+    {
       "id": "amnweb.catppuccin",
       "type": "theme",
       "author": "amnweb",
