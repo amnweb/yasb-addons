@@ -1,0 +1,59 @@
+# SimplyBar — Default Configuration
+# Bar, hover popouts and edge drawers share one semi-transparent theme material.
+# Widget hover fills are removed; media uses a blurred album-art backdrop.
+# Hover panels are rounded rectangles with hairline border stems aligned to their
+# source widget; existing spring/fade animations remain unchanged. Media appears
+# only for a titled media session and uses one circular cover mask in both sizes.
+update_check: true
+theme: yasb
+
+bars:
+  yasb-bar:
+    layout: bar                 # IslandBar — floating translucent islands + shared Popout panel
+    screens:
+      - '*'
+    edge: top
+    thickness: 36
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: true
+    # Keep false: the bar and popup cards use a consistent translucent
+    # material without relying on system acrylic or backdrop blur.
+    backdrop: false
+    animation:
+      type: slide
+      duration: 240             # same tempo as popup opens (one motion language)
+    widgets:
+      left:
+        - weather                # hover: the compact weather card in the shared popout panel
+        - clock                  # hover: the compact date card · click: the calendar panel under the clock
+      center:
+        - media                  # hover: the player island with lyrics · click: play/pause
+      right:
+        - systray                # system tray icons
+        - battery                # hover: the compact charge card
+        - statuspill             # hover: Wi-Fi/Bluetooth/volume status popout · click: the edge sidebar
+        - wallpapers             # hidden on bar by default, opens with Alt+E
+        - hotcorners             # invisible on bar; top-left/top-right wheel zones
+
+  # The right-edge quick-settings surface. Its rounded rectangle shares
+  # the bar's translucent background and border treatment. Hovering opens it,
+  # clicking pins it, and Alt+Shift+C toggles it through the ControlBus.
+  # The 380px-wide, compact panel contains connectivity, horizontal
+  # sound/brightness sliders, Night Light/Theme/Microphone/DND and notifications.
+  # Its surface stays translucent; active controls use the shared wallpaper accent.
+  yasb-edge-right:
+    layout: edge
+    screens:
+      - '*'
+    edge: right
+    thickness: 2
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: false         # the strip must not shrink the desktop work area
+    backdrop: false
+    widgets:
+      center:
+        - controlcenter          # compact floating quick settings, pinned above other windows
