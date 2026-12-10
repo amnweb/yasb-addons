@@ -318,6 +318,28 @@
       ]
     },
     {
+      "id": "byvineet.simplybar",
+      "type": "config",
+      "author": "byvineet",
+      "title": "SimplyBar",
+      "description": "A floating island bar with a quick-settings control center, weather, media with lyrics, wallpapers and hot corners",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-08",
+          "sha256": "e448cbf7c56e4690bfd4072982dd9f33d4dd2d0728f863fabadfd949b8c60400"
+        }
+      ]
+    },
+    {
       "id": "markox92.orrery",
       "type": "config",
       "author": "markox92",
