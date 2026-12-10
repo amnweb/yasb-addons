@@ -356,6 +356,22 @@
       ]
     },
     {
+      "id": "avodahrwx.drives",
+      "type": "widget",
+      "author": "avodahrwx",
+      "title": "Drives: space and health",
+      "description": "How full your drives are and how healthy each disk is, with temperature and wear from LibreHardwareMonitor when it runs. It needs no admin rights or sensor IDs",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-03",
+          "sha256": "eebd838c1fd68b7f799b0478291d52b0e8d2ac89eb027c9d0d93cf2efca6562f"
+        }
+      ]
+    },
+    {
       "id": "avodahrwx.prefs",
       "type": "widget",
       "author": "avodahrwx",
