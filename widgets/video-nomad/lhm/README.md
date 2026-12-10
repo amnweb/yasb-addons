@@ -16,10 +16,6 @@ Multiple widgets will store their own set of sensors provided that the wrapper i
 
 Requires Libre Hardware Monitor installed with `Options -> Remote Web Server -> Run` enabled.
 
-<img width="801" height="800" alt="sensors" src="https://github.com/user-attachments/assets/ad0d0809-10ec-47b5-a5ec-bc2305f3885b" />
-
-<img width="1001" height="1001" alt="onboarding" src="https://github.com/user-attachments/assets/36c268ba-e39a-46b0-99e1-349e91a4ff3b" />
-
 <!-- changes -->
 ## Changes
 
