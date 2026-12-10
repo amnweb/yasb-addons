@@ -1,0 +1,8 @@
+{
+  "id": "video-nomad.lhm",
+  "type": "widget",
+  "title": "Libre Hardware Monitor",
+  "description": "Show any sensor from LibreHardwareMonitor on the bar and in the popup window",
+  "version": 1,
+  "released": "2026-12-09"
+}
