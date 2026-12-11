@@ -1,0 +1,2 @@
+singleton PomodoroTimer 1.0 PomodoroTimer.qml
+singleton FocusTimers 1.0 FocusTimers.qml

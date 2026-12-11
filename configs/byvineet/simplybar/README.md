@@ -33,6 +33,39 @@ SimplyBar aims to make YASB feel like a cohesive desktop experience while keepin
 <!-- changes -->
 ## Changes
 
+### Version 2 (2026-12-11)
+
+## SimplyBar v2.0.0
+
+A major update focused on improving the overall experience, customization, reliability, and consistency of SimplyBar.
+
+### New features
+- Added customizable bar and Control Center settings, including widget visibility and positioning.
+- Added an improved calendar with public holidays, event navigation, and expandable upcoming events.
+- Added separate compact and expanded media visualizers.
+- Added improved wallpaper customization with optional Matugen integration.
+- Expanded Control Center functionality with additional utilities and controls.
+
+### Improvements
+- Redesigned and refined several widgets, popups, and settings interfaces.
+- Improved calendar date alignment, month navigation, and holiday synchronization.
+- Improved media playback information, progress tracking, and lyric seeking.
+- Added more graceful offline handling for weather and other network-dependent features.
+- Improved popup scrolling and fixed-height behavior for longer content.
+- Refined animations and transitions across the interface.
+- Improved onboarding and font installation feedback.
+- Improved settings persistence and overall widget consistency.
+
+### Bug fixes and cleanup
+- Fixed various calendar, holiday, and date-display issues.
+- Fixed media duration and lyric-seeking calculations.
+- Fixed duplicate properties and QML compatibility issues.
+- Fixed several popup layout, spacing, and interaction issues.
+- Removed the per-app volume mixer and its related files.
+- Removed obsolete files and cleaned up the project structure.
+
+This release brings together a substantial set of improvements to make SimplyBar more consistent, customizable, and reliable for everyday use.
+
 ### Version 1 (2026-12-08)
 
 Initial release

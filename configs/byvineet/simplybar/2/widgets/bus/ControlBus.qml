@@ -1,0 +1,766 @@
+pragma Singleton
+
+import QtQuick
+import Yasb
+
+// ─────────────────────────────────────────────────────────────
+// ControlBus — shared state, cross-bar signaling, and centralized
+// user-settings persistence for YASB.
+//
+// User preferences live in %LOCALAPPDATA%\YASB\user-settings.json
+// outside the installation directory so updates never overwrite
+// personal settings.
+// ─────────────────────────────────────────────────────────────
+QtObject {
+    id: bus
+
+    readonly property string projectName: "SimplyBar"
+    readonly property string projectVersion: "2.0.0"
+    readonly property int currentConfigVersion: 10
+
+    // ── Cross-bar runtime state ────────────────────────────────
+    property bool ccOpen: false
+    property bool onboardingOpen: false
+    property bool settingsOpen: false
+
+    // Shared live timer badge for the Clock bar widget
+    // activeTimerKind: "" | "pomodoro" | "timer" | "stopwatch"
+    property string activeTimerKind: ""
+    property string activeTimerText: ""
+    property bool activeTimerRunning: false
+
+    // Shared music accent color
+    property color mediaAccent: "transparent"
+    property bool hasMediaAccent: false
+
+    // Shared Matugen Material You palette
+    property var matugenPalette: null
+
+    // ── Centralized persistent user settings ──────────────────
+    readonly property string settingsFilePath: {
+        try {
+            return FileStore.resolve("%LOCALAPPDATA%/YASB/user-settings.json")
+        } catch (e) {
+            return ""
+        }
+    }
+
+    property bool settingsLoaded: false
+    property bool isFirstLaunch: false
+
+    // Onboarding
+    property bool onboardingCompleted: false
+
+    // Appearance
+    property string themeMode: "wallpaper"   // "wallpaper" | "dark" | "light"
+    property string customAccent: ""         // "" = auto (wallpaper or Windows accent), or "#RRGGBB"
+    property real surfaceOpacity: 0.70       // 0.45 .. 0.95
+    property int barRadius: 18               // 8 .. 24
+
+    // Media
+    property bool mediaEnabled: true
+    property bool mediaDynamicAccent: true
+    property bool mediaShowVisualizer: true
+    property bool mediaShowLyrics: true
+    // Positive values delay the lyric playhead relative to the track (milliseconds).
+    property int mediaLyricsOffsetMs: 350
+
+    // Weather
+    property bool weatherEnabled: true
+    property string weatherCity: ""
+    property real weatherLat: 0
+    property real weatherLon: 0
+    property string weatherUnits: "metric"   // "metric" | "imperial"
+    property bool weatherShowLocation: false
+    // Last successful custom-city forecast, used while offline or during refresh.
+    property string weatherCacheKey: ""
+    property var weatherCacheData: ({})
+
+    // Widgets visibility & options
+    function detectSystem24Hour(): bool {
+        const fmt = Qt.locale().timeFormat(Locale.ShortFormat)
+        return fmt.toLowerCase().indexOf("ap") === -1 && fmt.indexOf("a") === -1
+    }
+
+    property bool clockEnabled: true
+    property bool clockShowDate: true
+    property bool clockShowIcon: false
+    property bool clock24Hour: detectSystem24Hour()
+    property bool batteryEnabled: true
+    property bool batteryAlertsEnabled: true
+    property int batteryLowThreshold: 20
+    property int batteryCriticalThreshold: 10
+    property string batteryLowAlertTitle: "Low battery"
+    property string batteryLowAlertMessage: "Battery is at %1%. Consider connecting your charger."
+    property string batteryCriticalAlertTitle: "Battery critically low"
+    property string batteryCriticalAlertMessage: "Battery is at %1%. Connect your charger now."
+    property bool systrayEnabled: true
+    property bool controlCenterPillEnabled: true
+    property var clockTimeZones: []
+    property bool calendarShowWeekNumbers: false
+    property int calendarFirstDayOfWeek: -1 // -1 = locale, 0 = Sunday, 1 = Monday
+    property bool calendarShowPublicHolidays: true
+    property bool calendarShowUpcomingEvents: true
+    property string calendarCountryCode: "IN"
+    property var calendarEvents: []
+    // Cached public-holiday entries for offline viewing.
+    property var calendarHolidayCache: []
+    property string calendarHolidayCacheCountry: "IN"
+    property double calendarHolidayCacheUpdatedMs: 0
+    property bool wallpapersEnabled: true
+    property bool wallpapersShowInBar: false
+    property string wallpaperFolder: ""      // "" = default %USERPROFILE%/Pictures/Wallpapers
+
+    // Behavior / Hot Corners
+    property bool hotCornersEnabled: true
+    property bool hotCornersShowOsd: true
+    property bool hotCornersInvertWheel: false
+    property int hotCornersVolumeStep: 2
+    property int hotCornersBrightnessStep: 5
+    property string hotCornersLeftAction: "brightness"  // brightness | volume | off
+    property string hotCornersRightAction: "volume"     // brightness | volume | off
+    property int hotCornersWidth: 10
+    property int hotCornersHeight: 12
+
+    // Bar widget placement — which slot (left/center/right) each widget sits
+    // in. An empty map keeps the config.yaml arrangement; the bar layout
+    // moves a widget's live instance between slots when this changes.
+    // Keys are the widget names from config.yaml: weather, clock, media,
+    // systray, battery, statuspill, wallpapers.
+    property var barWidgetPositions: ({})
+
+    // ── Shared connectivity ───────────────────────────────────
+    // One source of truth for every widget, so offline states never depend
+    // on each widget noticing on its own. OnlineStatus owns the probe.
+    readonly property bool isOnline: OnlineStatus.primary.kind !== "none"
+        && OnlineStatus.primary.connectivity === "internet"
+    signal onlineStatusChanged()
+    onIsOnlineChanged: onlineStatusChanged()
+
+    // ── Shared motion tokens ───────────────────────────────────
+    // One motion language for every panel that grows out of the bar or a
+    // screen edge: an overshooting spatial curve for the reveal, a quick
+    // flat fade for the contents, and exits at 70% of the enter tempo on a
+    // settle curve. Widgets and drawers reference these so hover cards,
+    // the calendar drawer and the Control Center all move as one family.
+    readonly property int motionSpatialDuration: 400
+    readonly property list<real> motionSpatialCurve: [0.38, 1.21, 0.22, 1, 1, 1]
+    readonly property int motionFadeDuration: 220
+    readonly property list<real> motionFadeInCurve: [0.2, 0, 0, 1, 1, 1]
+    readonly property list<real> motionFadeOutCurve: [0.3, 0, 0.8, 0.15, 1, 1]
+    readonly property real motionExitScale: 0.7
+    // Feedback tempo shared across the bar: hover fades and press scales.
+    readonly property int motionHoverDuration: 150
+    readonly property int motionPressDuration: 110
+
+    // Registered themes so appearance changes update all bars immediately
+    property var registeredThemes: []
+
+    function registerTheme(targetTheme: var): void {
+        if (!targetTheme)
+            return
+        for (let i = 0; i < registeredThemes.length; i++) {
+            if (registeredThemes[i] === targetTheme) {
+                applyAppearanceToTheme(targetTheme)
+                return
+            }
+        }
+        registeredThemes.push(targetTheme)
+        applyAppearanceToTheme(targetTheme)
+    }
+
+    function applyAppearanceAll(): void {
+        for (let i = 0; i < registeredThemes.length; i++)
+            applyAppearanceToTheme(registeredThemes[i])
+    }
+
+    Component.onCompleted: loadSettings()
+
+    property Timer saveTimer: Timer {
+        interval: 250
+        onTriggered: bus.saveSettingsNow()
+    }
+
+    function scheduleSave(): void {
+        if (settingsLoaded)
+            saveTimer.restart()
+    }
+
+    function serializeSettings(): string {
+        return JSON.stringify({
+            configVersion: currentConfigVersion,
+            onboardingCompleted: onboardingCompleted,
+            themeMode: themeMode,
+            customAccent: customAccent,
+            surfaceOpacity: surfaceOpacity,
+            barRadius: barRadius,
+            mediaEnabled: mediaEnabled,
+            mediaDynamicAccent: mediaDynamicAccent,
+            mediaShowVisualizer: mediaShowVisualizer,
+            mediaShowLyrics: mediaShowLyrics,
+            mediaLyricsOffsetMs: mediaLyricsOffsetMs,
+            weatherEnabled: weatherEnabled,
+            weatherCity: weatherCity,
+            weatherLat: weatherLat,
+            weatherLon: weatherLon,
+            weatherUnits: weatherUnits,
+            weatherShowLocation: weatherShowLocation,
+            weatherCacheKey: weatherCacheKey,
+            weatherCacheData: weatherCacheData,
+            clockEnabled: clockEnabled,
+            clockShowDate: clockShowDate,
+            clockShowIcon: clockShowIcon,
+            clock24Hour: clock24Hour,
+            batteryEnabled: batteryEnabled,
+            batteryAlertsEnabled: batteryAlertsEnabled,
+            batteryLowThreshold: batteryLowThreshold,
+            batteryCriticalThreshold: batteryCriticalThreshold,
+            batteryLowAlertTitle: batteryLowAlertTitle,
+            batteryLowAlertMessage: batteryLowAlertMessage,
+            batteryCriticalAlertTitle: batteryCriticalAlertTitle,
+            batteryCriticalAlertMessage: batteryCriticalAlertMessage,
+            systrayEnabled: systrayEnabled,
+            clockTimeZones: clockTimeZones,
+            calendarShowWeekNumbers: calendarShowWeekNumbers,
+            calendarFirstDayOfWeek: calendarFirstDayOfWeek,
+            calendarShowPublicHolidays: calendarShowPublicHolidays,
+            calendarShowUpcomingEvents: calendarShowUpcomingEvents,
+            calendarCountryCode: calendarCountryCode,
+            calendarEvents: calendarEvents,
+            calendarHolidayCache: calendarHolidayCache.slice(0, 1000),
+            calendarHolidayCacheCountry: calendarHolidayCacheCountry,
+            calendarHolidayCacheUpdatedMs: calendarHolidayCacheUpdatedMs,
+            controlCenterPillEnabled: controlCenterPillEnabled,
+            wallpapersEnabled: wallpapersEnabled,
+            wallpapersShowInBar: wallpapersShowInBar,
+            wallpaperFolder: wallpaperFolder,
+            hotCornersEnabled: hotCornersEnabled,
+            hotCornersShowOsd: hotCornersShowOsd,
+            hotCornersInvertWheel: hotCornersInvertWheel,
+            hotCornersVolumeStep: hotCornersVolumeStep,
+            hotCornersBrightnessStep: hotCornersBrightnessStep,
+            hotCornersLeftAction: hotCornersLeftAction,
+            hotCornersRightAction: hotCornersRightAction,
+            hotCornersWidth: hotCornersWidth,
+            hotCornersHeight: hotCornersHeight,
+            barWidgetPositions: barWidgetPositions
+        }, null, 2)
+    }
+
+    function saveSettingsNow(): void {
+        if (settingsFilePath === "")
+            return
+        try {
+            FileStore.write(settingsFilePath, serializeSettings())
+        } catch (e) {
+            console.warn("ControlBus: failed to save user-settings.json:", e)
+        }
+    }
+
+    function migrateSettings(data: var): var {
+        if (!data || typeof data !== "object")
+            return ({ configVersion: currentConfigVersion })
+        const ver = typeof data.configVersion === "number" ? data.configVersion : 0
+        if (ver < 2)
+            data.configVersion = 2
+        // v3 added bar widget positions.
+        if (ver < 3) {
+            data.configVersion = 3
+            if (typeof data.barWidgetPositions !== "object" || data.barWidgetPositions === null)
+                data.barWidgetPositions = {}
+        }
+        if (ver < 4)
+            data.configVersion = 4
+        // v5 retires the persisted Control Center composition preferences.
+        if (ver < 5)
+            data.configVersion = 5
+        // v6 normalized the previous customization build.
+        if (ver < 6)
+            data.configVersion = 6
+        // v7 keeps widget visibility and panel placement only.
+        if (ver < 7)
+            data.configVersion = 7
+        // v8 adds lyric timing.
+        if (ver < 8)
+            data.configVersion = 8
+        if (ver < 9)
+            data.configVersion = 9
+        // v10 persists a normalized India public-holiday snapshot for offline use.
+        if (ver < 10)
+            data.configVersion = 10
+        return data
+    }
+
+    function loadSettings(): void {
+        if (settingsFilePath === "") {
+            settingsLoaded = true
+            isFirstLaunch = true
+            return
+        }
+        try {
+            const raw = FileStore.read(settingsFilePath)
+            if (!raw || String(raw).trim().length === 0) {
+                isFirstLaunch = true
+                onboardingCompleted = false
+                settingsLoaded = true
+                saveSettingsNow()
+                return
+            }
+            const sourceData = JSON.parse(String(raw))
+            const sourceVersion = typeof sourceData.configVersion === "number" ? sourceData.configVersion : 0
+            const parsed = migrateSettings(sourceData)
+            if (typeof parsed.onboardingCompleted === "boolean")
+                onboardingCompleted = parsed.onboardingCompleted
+            if (parsed.themeMode === "wallpaper" || parsed.themeMode === "dark" || parsed.themeMode === "light")
+                themeMode = parsed.themeMode
+            if (typeof parsed.customAccent === "string")
+                customAccent = parsed.customAccent
+            if (typeof parsed.surfaceOpacity === "number")
+                surfaceOpacity = Math.max(0.45, Math.min(0.95, parsed.surfaceOpacity))
+            if (typeof parsed.barRadius === "number")
+                barRadius = Math.max(8, Math.min(24, Math.round(parsed.barRadius)))
+
+            if (typeof parsed.mediaEnabled === "boolean") mediaEnabled = parsed.mediaEnabled
+            if (typeof parsed.mediaDynamicAccent === "boolean") mediaDynamicAccent = parsed.mediaDynamicAccent
+            if (typeof parsed.mediaShowVisualizer === "boolean") mediaShowVisualizer = parsed.mediaShowVisualizer
+            if (typeof parsed.mediaShowLyrics === "boolean") mediaShowLyrics = parsed.mediaShowLyrics
+            if (typeof parsed.mediaLyricsOffsetMs === "number") mediaLyricsOffsetMs = Math.max(-1000, Math.min(1000, Math.round(parsed.mediaLyricsOffsetMs)))
+
+            if (typeof parsed.weatherEnabled === "boolean") weatherEnabled = parsed.weatherEnabled
+            if (typeof parsed.weatherCity === "string") weatherCity = parsed.weatherCity
+            if (typeof parsed.weatherLat === "number") weatherLat = parsed.weatherLat
+            if (typeof parsed.weatherLon === "number") weatherLon = parsed.weatherLon
+            if (parsed.weatherUnits === "metric" || parsed.weatherUnits === "imperial")
+                weatherUnits = parsed.weatherUnits
+            if (typeof parsed.weatherShowLocation === "boolean") weatherShowLocation = parsed.weatherShowLocation
+            if (typeof parsed.weatherCacheKey === "string") weatherCacheKey = parsed.weatherCacheKey
+            if (parsed.weatherCacheData && typeof parsed.weatherCacheData === "object") weatherCacheData = parsed.weatherCacheData
+
+            if (typeof parsed.clockEnabled === "boolean") clockEnabled = parsed.clockEnabled
+            if (typeof parsed.clockShowDate === "boolean") clockShowDate = parsed.clockShowDate
+            if (typeof parsed.clockShowIcon === "boolean") clockShowIcon = parsed.clockShowIcon
+            if (typeof parsed.clock24Hour === "boolean") clock24Hour = parsed.clock24Hour
+            if (typeof parsed.batteryEnabled === "boolean") batteryEnabled = parsed.batteryEnabled
+            if (typeof parsed.batteryAlertsEnabled === "boolean") batteryAlertsEnabled = parsed.batteryAlertsEnabled
+            if (typeof parsed.batteryLowThreshold === "number") batteryLowThreshold = Math.max(2, Math.min(100, Math.round(parsed.batteryLowThreshold)))
+            if (typeof parsed.batteryCriticalThreshold === "number") batteryCriticalThreshold = Math.max(1, Math.min(99, Math.round(parsed.batteryCriticalThreshold)))
+            if (batteryCriticalThreshold >= batteryLowThreshold) batteryCriticalThreshold = Math.max(1, batteryLowThreshold - 1)
+            if (typeof parsed.batteryLowAlertTitle === "string") batteryLowAlertTitle = parsed.batteryLowAlertTitle.slice(0, 120)
+            if (typeof parsed.batteryLowAlertMessage === "string") batteryLowAlertMessage = parsed.batteryLowAlertMessage.slice(0, 240)
+            if (typeof parsed.batteryCriticalAlertTitle === "string") batteryCriticalAlertTitle = parsed.batteryCriticalAlertTitle.slice(0, 120)
+            if (typeof parsed.batteryCriticalAlertMessage === "string") batteryCriticalAlertMessage = parsed.batteryCriticalAlertMessage.slice(0, 240)
+            if (typeof parsed.systrayEnabled === "boolean") systrayEnabled = parsed.systrayEnabled
+            if (Array.isArray(parsed.clockTimeZones)) clockTimeZones = parsed.clockTimeZones.slice(0, 8)
+            if (typeof parsed.calendarShowWeekNumbers === "boolean") calendarShowWeekNumbers = parsed.calendarShowWeekNumbers
+            if (typeof parsed.calendarFirstDayOfWeek === "number") calendarFirstDayOfWeek = Math.max(-1, Math.min(1, Math.round(parsed.calendarFirstDayOfWeek)))
+            if (typeof parsed.calendarShowPublicHolidays === "boolean") calendarShowPublicHolidays = parsed.calendarShowPublicHolidays
+            if (typeof parsed.calendarShowUpcomingEvents === "boolean") calendarShowUpcomingEvents = parsed.calendarShowUpcomingEvents
+            if (typeof parsed.calendarCountryCode === "string") calendarCountryCode = parsed.calendarCountryCode.toUpperCase().slice(0, 2)
+            if (Array.isArray(parsed.calendarEvents)) calendarEvents = parsed.calendarEvents.slice(0, 500)
+            const savedHolidayCache = Array.isArray(parsed.calendarHolidayCache)
+                ? parsed.calendarHolidayCache
+                : (Array.isArray(parsed.calendarIndiaHolidayCache) ? parsed.calendarIndiaHolidayCache : [])
+            calendarHolidayCache = savedHolidayCache
+                .filter(item => item && typeof item === "object"
+                    && /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ""))
+                    && typeof item.title === "string" && item.title.trim().length > 0)
+                .slice(0, 1000)
+                .map(item => ({
+                    id: String(item.id || ("holiday-cache-" + item.date + "-" + item.title)).slice(0, 240),
+                    date: String(item.date),
+                    title: String(item.title).slice(0, 180),
+                    description: item.estimated === true ? qsTr("Estimated date; may change.") : qsTr("Public holiday"),
+                    estimated: item.estimated === true,
+                    category: "holiday",
+                    source: "holiday"
+                }))
+            if (typeof parsed.calendarHolidayCacheCountry === "string")
+                calendarHolidayCacheCountry = parsed.calendarHolidayCacheCountry.toUpperCase().slice(0, 2)
+            else if (Array.isArray(parsed.calendarIndiaHolidayCache))
+                calendarHolidayCacheCountry = "IN"
+            if (typeof parsed.calendarHolidayCacheUpdatedMs === "number")
+                calendarHolidayCacheUpdatedMs = Math.max(0, parsed.calendarHolidayCacheUpdatedMs)
+            else if (typeof parsed.calendarIndiaHolidayCacheUpdatedMs === "number")
+                calendarHolidayCacheUpdatedMs = Math.max(0, parsed.calendarIndiaHolidayCacheUpdatedMs)
+            else
+                calendarHolidayCacheUpdatedMs = 0
+            if (typeof parsed.controlCenterPillEnabled === "boolean") controlCenterPillEnabled = parsed.controlCenterPillEnabled
+            if (typeof parsed.wallpapersEnabled === "boolean") wallpapersEnabled = parsed.wallpapersEnabled
+            if (typeof parsed.wallpapersShowInBar === "boolean") wallpapersShowInBar = parsed.wallpapersShowInBar
+            if (typeof parsed.wallpaperFolder === "string") wallpaperFolder = parsed.wallpaperFolder
+
+            if (typeof parsed.hotCornersEnabled === "boolean") hotCornersEnabled = parsed.hotCornersEnabled
+            if (typeof parsed.hotCornersShowOsd === "boolean") hotCornersShowOsd = parsed.hotCornersShowOsd
+            if (typeof parsed.hotCornersInvertWheel === "boolean") hotCornersInvertWheel = parsed.hotCornersInvertWheel
+            if (typeof parsed.hotCornersVolumeStep === "number") hotCornersVolumeStep = Math.max(1, Math.min(15, parsed.hotCornersVolumeStep))
+            if (typeof parsed.hotCornersBrightnessStep === "number") hotCornersBrightnessStep = Math.max(1, Math.min(20, parsed.hotCornersBrightnessStep))
+            if (["brightness", "volume", "off"].includes(parsed.hotCornersLeftAction)) hotCornersLeftAction = parsed.hotCornersLeftAction
+            if (["brightness", "volume", "off"].includes(parsed.hotCornersRightAction)) hotCornersRightAction = parsed.hotCornersRightAction
+            if (typeof parsed.hotCornersWidth === "number") hotCornersWidth = Math.max(8, Math.min(32, Math.round(parsed.hotCornersWidth)))
+            if (typeof parsed.hotCornersHeight === "number") hotCornersHeight = Math.max(8, Math.min(32, Math.round(parsed.hotCornersHeight)))
+
+            if (parsed.barWidgetPositions && typeof parsed.barWidgetPositions === "object") {
+                const positions = {}
+                for (const widget in parsed.barWidgetPositions) {
+                    const slotName = String(parsed.barWidgetPositions[widget])
+                    if (["left", "center", "right"].includes(slotName))
+                        positions[widget] = slotName
+                }
+                barWidgetPositions = positions
+            }
+
+            isFirstLaunch = !onboardingCompleted
+            settingsLoaded = true
+            if (parsed.configVersion !== sourceVersion)
+                saveSettingsNow()
+        } catch (e) {
+            console.warn("ControlBus: failed to parse user-settings.json, using defaults:", e)
+            isFirstLaunch = true
+            settingsLoaded = true
+        }
+    }
+
+    function completeOnboarding(): void {
+        onboardingCompleted = true
+        isFirstLaunch = false
+        onboardingOpen = false
+        saveSettingsNow()
+    }
+
+    function resetToDefaults(keepOnboarding: bool): void {
+        onboardingCompleted = keepOnboarding
+        themeMode = "wallpaper"
+        customAccent = ""
+        surfaceOpacity = 0.70
+        barRadius = 18
+        mediaEnabled = true
+        mediaDynamicAccent = true
+        mediaShowVisualizer = true
+        mediaShowLyrics = true
+        mediaLyricsOffsetMs = 350
+        weatherEnabled = true
+        weatherCity = ""
+        weatherLat = 0
+        weatherLon = 0
+        weatherUnits = "metric"
+        weatherShowLocation = false
+        weatherCacheKey = ""
+        weatherCacheData = ({})
+        clockEnabled = true
+        clockShowDate = true
+        clockShowIcon = false
+        clock24Hour = detectSystem24Hour()
+        batteryEnabled = true
+        batteryAlertsEnabled = true
+        batteryLowThreshold = 20
+        batteryCriticalThreshold = 10
+        batteryLowAlertTitle = "Low battery"
+        batteryLowAlertMessage = "Battery is at %1%. Consider connecting your charger."
+        batteryCriticalAlertTitle = "Battery critically low"
+        batteryCriticalAlertMessage = "Battery is at %1%. Connect your charger now."
+        systrayEnabled = true
+        clockTimeZones = []
+        calendarShowWeekNumbers = false
+        calendarFirstDayOfWeek = -1
+        calendarShowPublicHolidays = true
+        calendarShowUpcomingEvents = true
+        calendarCountryCode = "IN"
+        calendarEvents = []
+        calendarHolidayCache = []
+        calendarHolidayCacheCountry = "IN"
+        calendarHolidayCacheUpdatedMs = 0
+        controlCenterPillEnabled = true
+        wallpapersEnabled = true
+        wallpapersShowInBar = false
+        wallpaperFolder = ""
+        hotCornersEnabled = true
+        hotCornersShowOsd = true
+        hotCornersInvertWheel = false
+        hotCornersVolumeStep = 2
+        hotCornersBrightnessStep = 5
+        hotCornersLeftAction = "brightness"
+        hotCornersRightAction = "volume"
+        hotCornersWidth = 10
+        hotCornersHeight = 12
+        barWidgetPositions = ({})
+        saveSettingsNow()
+        applyAppearanceAll()
+    }
+
+    function setSetting(key: string, value: var): void {
+        bus[key] = value
+        scheduleSave()
+        if (key === "themeMode" || key === "customAccent" || key === "surfaceOpacity")
+            applyAppearanceAll()
+    }
+
+    function setBatteryLowThreshold(value: int): void {
+        const parsed = Number(value)
+        if (!isFinite(parsed))
+            return
+        batteryLowThreshold = Math.max(2, Math.min(100, Math.round(parsed)))
+        if (batteryCriticalThreshold >= batteryLowThreshold)
+            batteryCriticalThreshold = Math.max(1, batteryLowThreshold - 1)
+        scheduleSave()
+    }
+
+    function setBatteryCriticalThreshold(value: int): void {
+        const parsed = Number(value)
+        if (!isFinite(parsed))
+            return
+        batteryCriticalThreshold = Math.max(1, Math.min(batteryLowThreshold - 1, Math.round(parsed)))
+        scheduleSave()
+    }
+
+    function addClockTimeZone(zone: string, label: string): void {
+        const value = String(zone || "").trim()
+        if (!value || clockTimeZones.length >= 8)
+            return
+        for (let i = 0; i < clockTimeZones.length; i++) {
+            const entry = clockTimeZones[i]
+            const existing = typeof entry === "string" ? entry : entry.zone
+            if (existing === value)
+                return
+        }
+        const cleanLabel = String(label || "").trim()
+        const next = clockTimeZones.slice()
+        next.push({ zone: value, label: cleanLabel || value.split("/").pop().replace(/_/g, " ") })
+        clockTimeZones = next
+        scheduleSave()
+    }
+
+    function removeClockTimeZone(index: int): void {
+        if (index < 0 || index >= clockTimeZones.length)
+            return
+        const next = clockTimeZones.slice()
+        next.splice(index, 1)
+        clockTimeZones = next
+        scheduleSave()
+    }
+
+    function addCalendarEvent(dateKey: string, title: string, description: string, category: string): void {
+        const eventTitle = String(title || "").trim()
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !eventTitle)
+            return
+        const next = calendarEvents.slice()
+        next.push({
+            id: String(Date.now()) + "-" + String(next.length),
+            date: dateKey,
+            title: eventTitle.slice(0, 120),
+            description: String(description || "").trim().slice(0, 1000),
+            category: String(category || "event").slice(0, 24)
+        })
+        calendarEvents = next.slice(-500)
+        scheduleSave()
+    }
+
+    function removeCalendarEvent(eventId: string): void {
+        const next = calendarEvents.filter(item => String(item.id) !== String(eventId))
+        if (next.length !== calendarEvents.length) {
+            calendarEvents = next
+            scheduleSave()
+        }
+    }
+
+    function setWeatherLocation(city: string, lat: real, lon: real): void {
+        // Clear the old city's snapshot and update coordinates before changing
+        // the label; Weather handles the location signal and one refresh request.
+        weatherCacheKey = ""
+        weatherCacheData = ({})
+        weatherLat = lat
+        weatherLon = lon
+        weatherCity = String(city || "").trim()
+        saveSettingsNow()
+        weatherLocationChanged()
+        // Also handles selecting the same city with updated coordinates.
+        weatherRefreshRequested()
+    }
+
+    // ── Appearance & Matugen Theme Engine ─────────────────────
+    function pickMatugenTone(palette: var, token: string, isDark: bool): string {
+        const entry = palette ? palette[token] : null
+        if (!entry) return ""
+        const modeObj = isDark ? entry.dark : entry.light
+        return (modeObj && modeObj.color) ? String(modeObj.color) : ""
+    }
+
+    function applyAppearanceToTheme(targetTheme: var): void {
+        if (!targetTheme || !targetTheme.colors)
+            return
+        const isDark = themeMode === "dark" ? true
+            : themeMode === "light" ? false
+            : !!targetTheme.dark
+        const hasValidCustomAccent = /^#[0-9A-Fa-f]{6}$/.test(customAccent)
+
+        if (themeMode === "wallpaper" && matugenPalette) {
+            applyMatugenToTheme(targetTheme, matugenPalette, isDark)
+            if (hasValidCustomAccent) {
+                targetTheme.colors.accent = customAccent
+                targetTheme.colors.selected = Qt.alpha(customAccent, isDark ? 0.22 : 0.16)
+            }
+            if (targetTheme.popup)
+                targetTheme.popup.background = Qt.alpha(targetTheme.colors.background, surfaceOpacity)
+            return
+        }
+
+        // Standard Dark or Light theme (or Wallpaper mode before Matugen finishes)
+        const c = targetTheme.colors
+        const accentHex = hasValidCustomAccent ? customAccent : targetTheme.system.accent
+        c.accent = accentHex
+        c.success = isDark ? "#4ADE80" : "#16A34A"
+        c.warning = isDark ? "#FBBF24" : "#D97706"
+        c.critical = isDark ? "#FB7185" : "#E11D48"
+
+        c.text = isDark ? "#F8FAFC" : Qt.alpha("#0F172A", 0.95)
+        c.textSecondary = isDark ? Qt.alpha("#F8FAFC", 0.72) : Qt.alpha("#0F172A", 0.62)
+        c.textTertiary = isDark ? Qt.alpha("#F8FAFC", 0.48) : Qt.alpha("#0F172A", 0.42)
+        c.textDisabled = isDark ? Qt.alpha("#F8FAFC", 0.32) : Qt.alpha("#0F172A", 0.28)
+        c.textOnAccent = isDark ? "#0F172A" : "#FFFFFF"
+
+        c.background = isDark ? "#11151D" : "#F2F4F7"
+        c.backgroundSecondary = isDark ? Qt.alpha("#000000", 0.05) : Qt.alpha("#FFFFFF", 0.5)
+        c.card = isDark ? Qt.alpha("#FFFFFF", 0.065) : Qt.alpha("#FFFFFF", 0.72)
+        c.cardBorder = isDark ? Qt.alpha("#FFFFFF", 0.10) : Qt.alpha("#000000", 0.075)
+        c.border = isDark ? Qt.alpha("#FFFFFF", 0.16) : Qt.alpha("#000000", 0.11)
+        c.divider = isDark ? Qt.alpha("#FFFFFF", 0.085) : Qt.alpha("#000000", 0.07)
+
+        c.hover = isDark ? Qt.alpha("#FFFFFF", 0.09) : Qt.alpha("#000000", 0.05)
+        c.pressed = isDark ? Qt.alpha("#FFFFFF", 0.055) : Qt.alpha("#000000", 0.035)
+        c.selected = Qt.alpha(c.accent, isDark ? 0.22 : 0.16)
+
+        c.control = isDark ? Qt.alpha("#FFFFFF", 0.075) : Qt.alpha("#FFFFFF", 0.82)
+        c.controlHover = isDark ? Qt.alpha("#FFFFFF", 0.12) : Qt.alpha("#F8FAFC", 0.94)
+        c.controlPressed = isDark ? Qt.alpha("#FFFFFF", 0.055) : Qt.alpha("#F1F5F9", 0.78)
+        c.controlBorder = isDark ? Qt.alpha("#FFFFFF", 0.11) : Qt.alpha("#000000", 0.09)
+
+        if (targetTheme.popup)
+            targetTheme.popup.background = Qt.alpha(c.background, surfaceOpacity)
+    }
+
+    function applyMatugenToTheme(targetTheme: var, palette: var, forceDark: var): void {
+        if (!targetTheme || !targetTheme.colors || !palette)
+            return
+        if (themeMode !== "wallpaper")
+            return
+        const isDark = (typeof forceDark === "boolean") ? forceDark : !!targetTheme.dark
+        const c = targetTheme.colors
+        const primary = pickMatugenTone(palette, "primary", isDark)
+        const onPrimary = pickMatugenTone(palette, "on_primary", isDark)
+        const surface = pickMatugenTone(palette, "surface", isDark)
+        const onSurface = pickMatugenTone(palette, "on_surface", isDark)
+        const onSurfaceVar = pickMatugenTone(palette, "on_surface_variant", isDark)
+        const surfHigh = pickMatugenTone(palette, "surface_container_high", isDark)
+        const surfHighest = pickMatugenTone(palette, "surface_container_highest", isDark)
+        const surfLow = pickMatugenTone(palette, "surface_container_low", isDark)
+        const surfLowest = pickMatugenTone(palette, "surface_container_lowest", isDark)
+        const surfContainer = pickMatugenTone(palette, "surface_container", isDark)
+        const outline = pickMatugenTone(palette, "outline", isDark)
+        const outlineVar = pickMatugenTone(palette, "outline_variant", isDark)
+        const errorColor = pickMatugenTone(palette, "error", isDark)
+
+        if (!/^#[0-9A-Fa-f]{6}$/.test(primary) || !/^#[0-9A-Fa-f]{6}$/.test(surface))
+            return
+
+        c.accent = /^#[0-9A-Fa-f]{6}$/.test(customAccent) ? customAccent : primary
+        if (onPrimary) c.textOnAccent = onPrimary
+        c.background = surface
+
+        if (onSurface) {
+            c.text = onSurface
+            c.textDisabled = Qt.alpha(onSurface, isDark ? 0.36 : 0.30)
+            c.hover = Qt.alpha(onSurface, isDark ? 0.09 : 0.06)
+            c.pressed = Qt.alpha(onSurface, isDark ? 0.055 : 0.04)
+        }
+        if (onSurfaceVar) {
+            c.textSecondary = Qt.alpha(onSurfaceVar, isDark ? 0.88 : 0.80)
+            c.textTertiary = Qt.alpha(onSurfaceVar, isDark ? 0.64 : 0.56)
+        }
+        if (surfHigh) {
+            c.backgroundSecondary = Qt.alpha(surfHigh, isDark ? 0.48 : 0.55)
+            if (isDark) c.card = Qt.alpha(surfHigh, 0.52)
+        }
+        if (!isDark && surfLowest) {
+            c.card = Qt.alpha(surfLowest, 0.72)
+        }
+        if (outlineVar) {
+            c.cardBorder = Qt.alpha(outlineVar, isDark ? 0.38 : 0.30)
+            c.divider = Qt.alpha(outlineVar, isDark ? 0.28 : 0.22)
+        }
+        if (outline) {
+            c.border = Qt.alpha(outline, isDark ? 0.28 : 0.22)
+            c.controlBorder = Qt.alpha(outline, isDark ? 0.24 : 0.18)
+        }
+        c.selected = Qt.alpha(c.accent, isDark ? 0.22 : 0.16)
+
+        if (isDark && surfHighest) {
+            c.control = Qt.alpha(surfHighest, 0.55)
+            c.controlHover = Qt.alpha(surfHighest, 0.78)
+        } else if (!isDark) {
+            if (surfLowest) c.control = Qt.alpha(surfLowest, 0.82)
+            if (surfLow) c.controlHover = Qt.alpha(surfLow, 0.94)
+        }
+        if (surfContainer) {
+            c.controlPressed = Qt.alpha(surfContainer, isDark ? 0.65 : 0.78)
+        }
+        if (errorColor) {
+            c.critical = errorColor
+        }
+        if (targetTheme.popup)
+            targetTheme.popup.background = Qt.alpha(c.background, surfaceOpacity)
+    }
+
+    // ── Optimistic radio states (-1 = idle, 0 = off, 1 = on) ──
+    property int wifiPendingState: -1
+    property int btPendingState: -1
+
+    property Timer wifiPendingTimer: Timer {
+        interval: 2500
+        onTriggered: bus.wifiPendingState = -1
+    }
+
+    property Timer btPendingTimer: Timer {
+        interval: 2500
+        onTriggered: bus.btPendingState = -1
+    }
+
+    function setWifiPending(targetOn: bool): void {
+        wifiPendingState = targetOn ? 1 : 0
+        wifiPendingTimer.restart()
+    }
+
+    function clearWifiPendingIfMatched(actualOn: bool): void {
+        if (wifiPendingState !== -1 && (wifiPendingState === 1) === actualOn) {
+            wifiPendingState = -1
+            wifiPendingTimer.stop()
+        }
+    }
+
+    function setBtPending(targetOn: bool): void {
+        btPendingState = targetOn ? 1 : 0
+        btPendingTimer.restart()
+    }
+
+    function clearBtPendingIfMatched(actualOn: bool): void {
+        if (btPendingState !== -1 && (btPendingState === 1) === actualOn) {
+            btPendingState = -1
+            btPendingTimer.stop()
+        }
+    }
+
+    // ── Cross-component signals ───────────────────────────────
+    signal toggleRequested(string screen)
+    signal openRequested(string screen)
+    signal releaseRequested(string screen)
+    signal timerToggleRequested()
+    signal openOnboardingRequested()
+    signal openSettingsRequested(string page)
+    signal weatherRefreshRequested()
+    signal weatherLocationChanged()
+
+    function toggleActiveTimer(): void { timerToggleRequested() }
+    function toggle(screen: string): void { toggleRequested(screen) }
+    function open(screen: string): void { openRequested(screen) }
+    function release(screen: string): void { releaseRequested(screen) }
+    function openOnboarding(): void { openOnboardingRequested() }
+    function openSettings(page: string): void { openSettingsRequested(page || "general") }
+}
