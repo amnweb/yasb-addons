@@ -17,6 +17,14 @@ Settings are saved outside of the yasb config directory so updates never overwri
 <!-- changes -->
 ## Changes
 
+### Version 2 (2026-12-10)
+
+- The panel opens beside the bar when the bar is on the left or right edge.
+- Changes you haven't applied are easier to see in every theme.
+- Screen readers read each setting by its name.
+- Color swatches work from the keyboard.
+- DEVELOPERS.md has advice on which settings to offer, and covers the yasb-prefs skill.
+
 ### Version 1 (2026-12-09)
 
 Initial release
