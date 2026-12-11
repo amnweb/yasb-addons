@@ -1,0 +1,5 @@
+- Numbers with many steps, such as a port, are a box you type in. A slider shows tick marks only when it has 20 steps or fewer. This fixes a panel that was very slow to open.
+- Shift+arrow or Page Up/Down moves ten steps, and Home/End jumps to the minimum or maximum.
+- Tab scrolls the panel to the control it moves to.
+- A Collapse All button in the heading closes every section.
+- Focus rings are no longer cut off at the edges of a section.
