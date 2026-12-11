@@ -1,0 +1,2 @@
+singleton ControlBus 1.0 ControlBus.qml
+singleton OnlineStatus 1.0 OnlineStatus.qml
