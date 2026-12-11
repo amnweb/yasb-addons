@@ -1,0 +1,6 @@
+- Monitors are listed left to right, as arranged in Windows' Display settings. With two identical monitors, "1 only" could light the wrong screen; now the tiles match your desk.
+- Right-click a monitor's tile or name to give it your own name, such as "Desk" or "Games". The card shows Windows' name for it in brackets.
+- Layout tiles show the monitor's number instead of a name that was often cut off. Hover over a tile for the full name.
+- The layout tiles work from the keyboard: Tab between them, Enter or Space to choose.
+- While a change waits for Keep or Revert, the other tiles are disabled.
+- A monitor that's off has an outline instead of being faded, so its name stays readable.
