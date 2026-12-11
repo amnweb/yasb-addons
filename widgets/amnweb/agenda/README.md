@@ -45,10 +45,3 @@ An event with a Teams, Google Meet, Zoom or Webex link gets a **Join** button wh
 You can export your own events as an `.ics` file. Agenda only downloads the links you add, and keeps everything in
 `%LOCALAPPDATA%\YASB\data\amnweb.agenda`. The links are saved as plain text, so don't share that folder.
 File Explorer opens only when you ask for the data folder or an export.
-
-<!-- changes -->
-## Changes
-
-### Version 1 (2026-12-10)
-
-Initial release

@@ -1,0 +1,1 @@
+Data is now saved in the widget's own data folder, so it is kept when the addon updates.

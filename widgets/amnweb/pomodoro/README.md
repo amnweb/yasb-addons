@@ -33,22 +33,3 @@ The widget keeps its state in `pomodoro.ini` next to `Pomodoro.qml`. It saves th
 Because of this file, the timer keeps going when YASB reloads your config or restarts. If a part ended while YASB was closed, it is counted without a notification.
 
 You can delete the file at any time to start fresh. Updating the widget also resets it.
-
-<!-- changes -->
-## Changes
-
-### Version 4 (2026-12-08)
-
-Data is now saved in the widget's own data folder, so it is kept when the addon updates.
-
-### Version 3 (2026-12-01)
-
-The saved session has been moved to `%LOCALAPPDATA%\YASB\amnweb.pomodoro.json`.
-
-### Version 2 (2026-11-24)
-
-Fixed the shared timer. Now all bars read from the same .ini file.
-
-### Version 1 (2026-11-24)
-
-Initial release

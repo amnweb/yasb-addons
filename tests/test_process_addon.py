@@ -57,6 +57,7 @@ def test_a_zip_with_files_at_its_root_keeps_them_there():
         ({"Clock.qml": b"", "old.zip": b""}, "holds another ZIP file"),
         ({"Clock.qml": b"", "helper.exe": b""}, "can't include .exe or .dll"),
         ({"Clock.qml": b"", "helper.DLL": b""}, "can't include .exe or .dll"),
+        ({"Clock.qml": b"", "Changes.txt": b""}, "leave changes.txt out"),
     ],
 )
 def test_a_zip_with_unsafe_files_is_rejected(files: dict[str, bytes], message: str):
@@ -76,6 +77,8 @@ def test_a_file_that_is_not_a_zip_or_an_empty_zip_is_rejected():
 
 def test_a_valid_manifest_is_read():
     assert process_addon.read_manifest(_manifest(), AUTHOR) == MANIFEST
+    links = {"homepage": "https://example.com", "releaseNotesUrl": "https://example.com/releases/tag/v1"}
+    assert process_addon.read_manifest(_manifest(**links), AUTHOR) == {**MANIFEST, **links}
 
 
 @pytest.mark.parametrize(
@@ -84,7 +87,10 @@ def test_a_valid_manifest_is_read():
         ({"id": "other.clock"}, "must start with your GitHub login: `someone.clock`"),
         ({"id": "Someone.Clock"}, "in lower case"),
         ({"id": "someone.1clock"}, "starts with a letter"),
-        ({"homepage": "https://example.com"}, "unknown keys: homepage"),
+        ({"website": "https://example.com"}, "unknown keys: website"),
+        ({"homepage": "http://example.com"}, "link that starts with https://"),
+        ({"releaseNotesUrl": ""}, "must be text"),
+        ({"releaseNotesUrl": "https://example.com/" + "x" * 281}, "301 characters, at most 300"),
         ({"title": "Clock\nand more"}, "must be one line"),
         ({"title": " Clock"}, "must be one line"),
         ({"title": ""}, "must be text"),
@@ -157,3 +163,12 @@ def test_a_config_keeps_an_addon_it_brings_whose_id_is_its_folder(path: str):
 def test_a_config_is_rejected_when_an_addon_it_brings_has_another_id(manifest: bytes, message: str):
     with pytest.raises(SubmissionError, match=message):
         process_addon.config_files({**CONFIG, "widgets/someone.notes/manifest.json": manifest})
+
+
+def test_the_readme_is_the_about_text_under_the_title_description_and_install_command(tmp_path: Path):
+    readme = tmp_path / "README.md"
+    process_addon.write_readme(readme, json.loads(_manifest()["manifest.json"]), "Click it to open the calendar.")
+    assert readme.read_text(encoding="utf-8") == (
+        f"# {MANIFEST['title']}\n\n{MANIFEST['description']}\n\n"
+        f"```\nyasbc addons install {MANIFEST['id']}\n```\n\nClick it to open the calendar.\n"
+    )

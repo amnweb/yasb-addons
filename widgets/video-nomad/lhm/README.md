@@ -15,10 +15,3 @@ Popup supports up to 4 sensors (1 bar + 3 additional ones) with icon input field
 Multiple widgets will store their own set of sensors provided that the wrapper is used or the entire widget is copied and renamed with manifest removed.
 
 Requires Libre Hardware Monitor installed with `Options -> Remote Web Server -> Run` enabled.
-
-<!-- changes -->
-## Changes
-
-### Version 1 (2026-12-09)
-
-Initial release

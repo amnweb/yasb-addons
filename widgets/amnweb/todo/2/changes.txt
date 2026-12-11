@@ -1,0 +1,1 @@
+Fixed: deleting a task no longer breaks the check boxes.

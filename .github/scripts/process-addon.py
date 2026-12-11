@@ -22,9 +22,11 @@ CONFIG = "config.yaml"
 LEFT_OUT_FOLDERS = {"__pycache__", ".git", "dumps"}
 LEFT_OUT_FILES = ("*.log", "*.log.*")
 MANIFEST_KEYS = ("id", "title", "description", "version", "released")
+# Links a manifest may have
+LINK_KEYS = ("homepage", "releaseNotesUrl")
 README = "README.md"
-# The marker tells the change log apart from an About text with its own Changes heading
-CHANGES_HEADING = "<!-- changes -->\n## Changes\n"
+# What changed in an update, written in its version's folder
+CHANGES = "changes.txt"
 ASSETS = "assets"
 COVER = "cover.png"
 PREVIEW = "preview-"
@@ -37,6 +39,7 @@ FORM_FIELDS = {
     "update": {
         "Files": "files",
         "What changed": "changes",
+        "About": "about",
         "Cover": "cover",
         "Images": "images",
     },
@@ -47,6 +50,7 @@ ID_RE = re.compile(r"([a-z0-9-]+)\.([a-z][a-z0-9]*)")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 MAX_TITLE = 50
 MAX_DESCRIPTION = 200
+MAX_LINK = 300
 # GitHub refuses comments over 65536 characters
 MAX_DIFF = 60000
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -137,6 +141,8 @@ def read_zip(data: bytes) -> dict[str, bytes]:
         raise SubmissionError(f"The ZIP file holds another ZIP file: {', '.join(archives)}")
     if programs := sorted(name for name in files if name.lower().endswith((".exe", ".dll"))):
         raise SubmissionError(f"Addons can't include .exe or .dll files: {', '.join(programs)}")
+    if CHANGES in folded:
+        raise SubmissionError(f"Please leave {CHANGES} out of the ZIP file, we write it from What changed.")
     return files
 
 
@@ -162,7 +168,7 @@ def read_manifest(files: dict[str, bytes], author: str) -> dict:
         raise SubmissionError(f"{MANIFEST} must be a JSON object.")
     if missing := [key for key in MANIFEST_KEYS if key not in manifest]:
         raise SubmissionError(f"{MANIFEST} is missing: {', '.join(missing)}")
-    if unknown := [key for key in manifest if key not in (*MANIFEST_KEYS, "type")]:
+    if unknown := [key for key in manifest if key not in (*MANIFEST_KEYS, *LINK_KEYS, "type")]:
         raise SubmissionError(f"{MANIFEST} has unknown keys: {', '.join(unknown)}")
 
     match = ID_RE.fullmatch(manifest["id"]) if isinstance(manifest["id"], str) else None
@@ -175,6 +181,9 @@ def read_manifest(files: dict[str, bytes], author: str) -> dict:
         raise SubmissionError(f"`id` in {MANIFEST} must start with your GitHub login: `{author.lower()}.{match[2]}`.")
     one_line(manifest, "title", MAX_TITLE)
     one_line(manifest, "description", MAX_DESCRIPTION)
+    for key in LINK_KEYS:
+        if key in manifest and not one_line(manifest, key, MAX_LINK).startswith("https://"):
+            raise SubmissionError(f"`{key}` in {MANIFEST} must be a link that starts with https://")
 
     version = manifest["version"]
     if type(version) is not int or version < 1:
@@ -440,16 +449,12 @@ def text_lines(data: bytes) -> list[str]:
     return [line + "\n" for line in data.decode("utf-8-sig").splitlines()]
 
 
-def write_readme(path: Path, manifest: dict, about: str, changes: str) -> None:
-    """Title, description and About, then the versions newest first. The text above them is written once, when the
-    addon is submitted, and an update only adds its version."""
-    old = path.read_text(encoding="utf-8") if path.is_file() else ""
-    head, _, log = old.partition(CHANGES_HEADING)
-    if not old:
-        install = f"```\nyasbc addons install {manifest['id']}\n```"
-        head = f"# {manifest['title']}\n\n{manifest['description']}\n\n{install}\n\n{about}"
-    entry = f"\n### Version {manifest['version']} ({manifest['released']})\n\n{changes or 'Initial release'}\n"
-    path.write_text(f"{head.rstrip()}\n\n{CHANGES_HEADING}{entry}{log}", encoding="utf-8", newline="\n")
+def write_readme(path: Path, manifest: dict, about: str) -> None:
+    """Title, description and install command, then the About text."""
+    install = f"```\nyasbc addons install {manifest['id']}\n```"
+    path.write_text(
+        f"# {manifest['title']}\n\n{manifest['description']}\n\n{install}\n\n{about}\n", encoding="utf-8", newline="\n"
+    )
 
 
 def write_diff(old: Path | None, new: Path, name: str) -> None:
@@ -587,7 +592,10 @@ def process() -> None:
                 old.unlink()
         for number, (data, extension) in enumerate(images, 1):
             (assets / f"{PREVIEW}{number}.{extension}").write_bytes(data)
-    write_readme(addon / README, manifest, about, changes)
+    if about:
+        write_readme(addon / README, manifest, about)
+    if changes:
+        (target / CHANGES).write_text(f"{changes}\n", encoding="utf-8", newline="\n")
     write_diff(addon / str(previous) if previous is not None else None, target, name)
 
     write_github_env(

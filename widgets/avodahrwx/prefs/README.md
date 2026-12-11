@@ -13,10 +13,3 @@ Prefs is a widget for your [YASB](https://github.com/amnweb/yasb) 3 status bar. 
 To use it, add `avodahrwx.prefs` to the widgets of **every** bar in `config.yaml`, then run `yasbc reload`. Addons get their settings through Prefs, so on a bar without it they use their defaults.
 
 Settings are saved outside of the yasb config directory so updates never overwrite your settings.
-
-<!-- changes -->
-## Changes
-
-### Version 1 (2026-12-09)
-
-Initial release

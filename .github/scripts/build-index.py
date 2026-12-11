@@ -36,6 +36,8 @@ def read_addon(addon: Path, kind: str, disabled: dict[str, str]) -> dict | None:
             "released": manifest["released"],
             "sha256": hashlib.sha256((folder / f"{name}.zip").read_bytes()).hexdigest(),
         }
+        if url := manifest.get("releaseNotesUrl"):
+            version["releaseNotesUrl"] = url
         if reason := disabled.get(f"{addon_id}@{folder.name}"):
             version["disabled"] = reason
         versions.append(version)
@@ -49,6 +51,8 @@ def read_addon(addon: Path, kind: str, disabled: dict[str, str]) -> dict | None:
         "previews": read_previews(addon / "assets"),
         "versions": versions,
     }
+    if homepage := manifests[-1].get("homepage"):
+        entry["homepage"] = homepage
     if reason := disabled.get(addon_id):
         entry["disabled"] = reason
     return entry

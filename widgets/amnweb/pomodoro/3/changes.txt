@@ -1,0 +1,1 @@
+The saved session has been moved to %LOCALAPPDATA%\YASB\amnweb.pomodoro.json.

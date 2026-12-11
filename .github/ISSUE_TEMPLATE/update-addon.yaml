@@ -18,11 +18,22 @@ body:
     attributes:
       label: What changed
       description: >-
-        What is new or fixed in this version. It is added to the change log in your addon's README. Markdown is
-        supported. **Don't use HTML tags or images here**, YASB leaves them out, upload new pictures in Cover and
-        Images below.
+        What is new or fixed in this version, shown in YASB as what's new in this version. Plain text only, Markdown
+        and HTML show as you typed them. For more than one change, start each line with -. Explain new options in
+        About below.
+      placeholder: Fixed the label when the list is empty
     validations:
       required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About
+      description: >-
+        A new README for your addon: what it is, what it needs, and what people have to change to use it. Leave it
+        empty to keep your README as it is. Markdown is supported. **Don't use HTML tags or images here**, YASB leaves
+        them out, upload new pictures in Cover and Images below.
+    validations:
+      required: false
   - type: upload
     id: cover
     attributes:

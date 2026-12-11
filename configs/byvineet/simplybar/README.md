@@ -29,10 +29,3 @@ It features a translucent top bar with weather, date and time, media playback in
 SimplyBar uses a modular configuration, allowing users to enable, disable, and customize features to suit their preferences. Its appearance is built around translucent surfaces, rounded corners, subtle borders, and a mint-accented color palette. Matugen integration can generate matching colors from the current wallpaper.
 
 SimplyBar aims to make YASB feel like a cohesive desktop experience while keeping the interface clean, functional, and customizable.
-
-<!-- changes -->
-## Changes
-
-### Version 1 (2026-12-08)
-
-Initial release

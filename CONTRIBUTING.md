@@ -39,6 +39,18 @@ The file `manifest.json`:
 
 Other files your widget needs, such as icons, go into the same folder.
 
+Two links are optional, in any `manifest.json`. `yasbc addons show` prints them:
+
+- `homepage`: your addon's own page, such as its GitHub repository, where people can read more and report problems.
+- `releaseNotesUrl`: the full notes of this version, such as its release on GitHub.
+
+```json
+  "homepage": "https://github.com/john/weather",
+  "releaseNotesUrl": "https://github.com/john/weather/releases/tag/v2"
+```
+
+Both start with `https://`.
+
 ### A layout
 
 The same as a widget, with your layout's file instead: `Island.qml` and `"id": "john.island"`.
@@ -94,23 +106,24 @@ yasbc addons install john.weather
 
 1. Change your files. Keep the same `id`.
 2. In `manifest.json`, raise `version` above the last one, for example from `1` to `2`, and set `released` to today's
-   date.
+   date. If you have `releaseNotesUrl`, point it at this version's notes.
 3. Make a new ZIP of the folder.
 4. Open the form **[Update an addon](../../issues/new?template=update-addon.yaml)** with the GitHub account you sent the
    addon from. The `id` starts with your GitHub name, so only you can update your addon.
 5. Upload the ZIP.
-6. In **What changed**, write what is new or fixed in this version. It goes at the top of the change log in your addon's
-   README, under the new version number.
-7. A new cover and new images are optional. New images replace all the current ones. Leave the fields empty to keep
+6. In **What changed**, write what is new or fixed in this version, in plain text. YASB shows it as what's new in this
+   version.
+7. If your README needs to change, for example to explain a new option, write the whole new text in **About**. Leave it
+   empty to keep your README as it is.
+8. A new cover and new images are optional. New images replace all the current ones. Leave the fields empty to keep
    what you have.
-8. Submit the form.
+9. Submit the form.
 
 You get an answer in a few minutes, as with your first version. Once we add it, people get it with
 `yasbc addons update`.
 
-The rest of your README, with what you wrote in **About**, stays as it was when you first sent the addon. An update
-can't change it. To change it, open a pull request that edits your addon's README, such as
-`widgets/john/weather/README.md`. Change only the text above `## Changes`.
+To change your README without a new version, open a pull request that edits it, such as
+`widgets/john/weather/README.md`.
 
 ---
 
@@ -236,7 +249,8 @@ Item {
 Read and write it with `FileStore.read(stateFile)` and `FileStore.write(stateFile, text)`. Don't save to a path of your
 own, such as one in `%LOCALAPPDATA%\YASB`, or in your addon's folder, which an update replaces.
 
-**Never share** your `.env` file, it can hold your passwords. `.exe` and `.dll` files are not allowed.
+**Never share** your `.env` file, it can hold your passwords. `.exe` and `.dll` files are not allowed. Leave
+`changes.txt` out of your ZIP, we write it from what you put in What changed.
 
 **Your own repository** holds one addon. Two widgets need two repositories.
 
