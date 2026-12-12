@@ -1,0 +1,7 @@
+- Every setting is now in the Prefs panel: the drive on the bar, warning levels, LibreHardwareMonitor's port and refresh times. Use Prefs 3 or later.
+- Volumes open in your default file manager (Directory Opus, Files and so on), or in File Explorer if you haven't set one.
+- Volume rows work from the keyboard: Tab to one, Enter or Space opens it.
+- Better contrast in light themes.
+- The popup opens beside the bar when the bar is on the left or right edge.
+- Disk cards keep their colors after YASB reloads.
+- With Drives on several bars, they share one reading of your drives instead of each bar running its own.
