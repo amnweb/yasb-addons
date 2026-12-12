@@ -453,8 +453,14 @@
           "version": 1,
           "released": "2026-12-09",
           "sha256": "094bada309040551b6361aeb1773d1cd54bc0817d295dde5ec0d5d4483d09964"
+        },
+        {
+          "version": 2,
+          "released": "2026-12-12",
+          "sha256": "566a34dec5eaaa4bbf683de95cf40a06215fd7f2948a54c9a0620ad8eeb7477a"
         }
-      ]
+      ],
+      "homepage": "https://github.com/markox92/Orrery"
     },
     {
       "id": "video-nomad.lhm",
