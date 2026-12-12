@@ -1,0 +1,121 @@
+import importlib.util
+import json
+import zipfile
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).parents[1] / ".github" / "scripts"
+spec = importlib.util.spec_from_file_location("check_addons", SCRIPTS / "check-addons.py")
+assert spec is not None and spec.loader is not None
+check_addons = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_addons)
+
+
+def _version(root: Path, path: str, files: dict[str, str]) -> Path:
+    folder = root / path
+    folder.mkdir(parents=True)
+    with zipfile.ZipFile(folder / f"{folder.parent.name}.zip", "w") as archive:
+        for name, text in files.items():
+            archive.writestr(name, text)
+    return folder
+
+
+def test_the_newest_version_that_isnt_disabled_is_checked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(tmp_path)
+    for path in ("widgets/amnweb/todo/1", "widgets/amnweb/todo/2", "themes/amnweb/nord/1", "configs/someone/bar/1"):
+        _version(tmp_path, path, {})
+    disabled = {"amnweb.todo@2": "Loses tasks", "someone.bar": "Broken", "all": "Back soon"}
+    assert check_addons.newest_versions(disabled, set()) == [
+        ("amnweb.todo", "widget", Path("widgets/amnweb/todo/1")),
+        ("amnweb.nord", "theme", Path("themes/amnweb/nord/1")),
+    ]
+    assert check_addons.newest_versions({}, {"amnweb.nord"}) == [("amnweb.nord", "theme", Path("themes/amnweb/nord/1"))]
+
+
+def test_only_what_yasb_doesnt_have_is_a_problem(tmp_path: Path):
+    def warning(kind: str, line: int, message: str) -> dict:
+        return {"id": kind, "line": line, "message": message}
+
+    report = {
+        "files": [
+            {
+                "filename": str(tmp_path / "Orbit.qml"),
+                "warnings": [
+                    warning("missing-property", 549, 'Member "avatar" not found on type "PowerSession"'),
+                    warning("missing-property", 60, 'Member "popout" not found on type "BarBase"'),
+                    warning("missing-property", 70, 'Member "screens" not found on type "QQmlApplication"'),
+                    warning("import", 3, "Failed to import Yasb.Gone. Are your import paths set up properly?"),
+                    warning("import", 4, "Failed to import Mine. Are your import paths set up properly?"),
+                    warning("unqualified", 80, "Unqualified access"),
+                ],
+            }
+        ]
+    }
+    assert check_addons.lint_problems(report, tmp_path, {"PowerSession", "BarBase"}) == [
+        'Orbit.qml:549: Member "avatar" not found on type "PowerSession"',
+        "Orbit.qml:3: Failed to import Yasb.Gone. Are your import paths set up properly?",
+    ]
+
+
+def test_the_log_gives_the_addons_warnings_and_why_yasb_didnt_start(tmp_path: Path):
+    root = (tmp_path / "widgets" / "amnweb.orbit").resolve()
+    log = "\n".join(
+        [
+            "2026-12-12 10:00:00,001 [INFO] [MainThread] [root/app_bar.py:129]: Bar test Created",
+            f"2026-12-12 10:00:01,002 [WARNING] [MainThread] [qt/log.py:86]: {root.as_uri()}/Orbit.qml:595:13: "
+            "Unable to assign [undefined] to QString",
+            f"2026-12-12 10:00:01,003 [WARNING] [MainThread] [qt/log.py:86]: {root.as_uri()}/Orbit.qml:595:13: "
+            "Unable to assign [undefined] to QString",
+            "2026-12-12 10:00:02,004 [ERROR] [MainThread] [root/volume.py:40]: No audio device",
+            "2026-12-12 10:00:03,005 [ERROR] [MainThread] [root/application.py:153]: YASB could not start: bad config",
+            "bars.test: unknown key",
+        ]
+    )
+    assert check_addons.log_problems(log, root) == [
+        "Orbit.qml:595:13: Unable to assign [undefined] to QString",
+        "YASB could not start: bad config\nbars.test: unknown key",
+    ]
+
+
+def test_a_widget_is_unpacked_where_yasb_installs_it_with_a_bar_that_shows_it(tmp_path: Path):
+    folder = _version(tmp_path, "widgets/amnweb/orbit/1", {"Orbit.qml": "Item {}"})
+    config = tmp_path / "config"
+    assert check_addons.unpack("amnweb.orbit", "widget", folder, config) == config / "widgets" / "amnweb.orbit"
+    assert (config / "widgets" / "amnweb.orbit" / "Orbit.qml").is_file()
+    assert json.loads((config / "config.yaml").read_text(encoding="utf-8")) == {
+        "update_check": False,
+        "bars": {"test": {"reserve_space": False, "widgets": {"left": ["amnweb.orbit"]}}},
+    }
+
+
+def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when_fixed(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    open_issues = [
+        {"number": 1, "title": "[broken-addon]: amnweb.orbit", "body": "Old problems\n"},
+        {"number": 2, "title": "[broken-addon]: amnweb.todo", "body": "Problems\n"},
+        {"number": 3, "title": "[broken-addon]: amnweb.notes", "body": "Same\n"},
+        {"number": 4, "title": "[submit-addon]: Clock", "body": ""},
+    ]
+    calls: list[tuple[tuple[str, ...], str | None]] = []
+
+    def gh(*args: str, body: str | None = None) -> str:
+        calls.append((args, body))
+        return json.dumps(open_issues) if args[:2] == ("issue", "list") else ""
+
+    monkeypatch.setattr(check_addons, "gh", gh)
+    check_addons.update_issues(
+        {
+            "amnweb.orbit": (Path("widgets/amnweb/orbit/1"), "New problems\n"),
+            "amnweb.todo": (Path("widgets/amnweb/todo/3"), None),
+            "amnweb.notes": (Path("widgets/amnweb/notes/2"), "Same\n"),
+            "amnweb.clock": (Path("widgets/amnweb/clock/1"), "Problems\n"),
+            "amnweb.crypto": (Path("widgets/amnweb/crypto/1"), None),
+        }
+    )
+    assert calls[1:] == [
+        (("issue", "edit", "1", "--body-file", "-"), "New problems\n"),
+        (("issue", "close", "2", "--comment", "Version 3 works with the newest YASB."), None),
+        (("issue", "create", "--title", "[broken-addon]: amnweb.clock", "--body-file", "-"), "Problems\n"),
+    ]

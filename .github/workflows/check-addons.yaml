@@ -1,0 +1,79 @@
+name: Check addons with YASB
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      open_issues:
+        description: Open, update and close the issues of broken addons
+        type: boolean
+        default: false
+      addons:
+        description: Only these addons, by id, separated by spaces
+        type: string
+        default: ''
+
+env:
+  PYTHON_VERSION: '3.15'
+  YASB_REF: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-addons
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check each addon's newest version
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      # YASB runs the addons, so the token is not left in the checkout
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Checkout YASB repo
+        uses: actions/checkout@v7
+        with:
+          repository: amnweb/yasb
+          ref: ${{ env.YASB_REF }}
+          path: yasb-repo
+          persist-credentials: false
+
+      - name: Install YASB dependencies
+        run: |
+          pip install ./yasb-repo
+
+      # PyQt6 has no qmllint
+      - name: Install qmllint
+        run: |
+          $qt = python -c "from PyQt6.QtCore import qVersion; print(qVersion())"
+          python -m venv qmllint-env
+          qmllint-env\Scripts\python -m pip install "PySide6-Essentials==$qt"
+          "QMLLINT=$PWD\qmllint-env\Scripts\pyside6-qmllint.exe" >> $env:GITHUB_ENV
+
+      - name: Make YASB's QML type info
+        working-directory: yasb-repo/src
+        run: |
+          python -m core.qml_typegen
+
+      - name: Check the addons
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OPEN_ISSUES: ${{ github.event_name == 'schedule' || inputs.open_issues }}
+          ADDONS: ${{ inputs.addons }}
+        run: |
+          python .github/scripts/check-addons.py
