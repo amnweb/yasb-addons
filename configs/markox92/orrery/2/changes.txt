@@ -1,0 +1,1 @@
+Your name, picture and account type in the dashboard and the power menu work again with the newest YASB.

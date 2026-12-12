@@ -1,0 +1,42 @@
+# Orrery: a floating bar of rings, a stacked clock and a dashboard, on the left edge of the screen.
+# Every option of YASB is explained at https://docs.yasb.dev/latest
+# Each widget's own options are at the top of its file in widgets\.
+#
+# Orrery's settings window (the gear in the dashboard, or a right-click on the orrery) moves the bar to another edge
+# by rewriting the lines marked "# orrery-...". Keep those marks to keep that working.
+# The slots are start (top or left), middle and end (bottom or right), on every edge.
+
+update_check: true
+theme: orrery
+bars:
+  orrery:
+    layout: orrery
+    screens: ["primary"]
+    edge: left  # orrery-edge
+    align: center
+    length: "100%"
+    thickness: 58  # orrery-thickness
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: true
+    backdrop: true
+    animation:
+      type: slide
+      duration: 220
+    margin:
+      top: 10  # orrery-margin-top
+      bottom: 10  # orrery-margin-bottom
+      left: 10  # orrery-margin-left
+      right: 0  # orrery-margin-right
+    widgets:
+      start:
+        - OrreryHub
+        - OrreryLaunch
+        - OrreryDesktops
+      middle:
+        - OrreryClock
+      end:
+        - Systray
+        - OrreryGauges
+        - OrreryPower
