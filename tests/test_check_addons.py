@@ -101,7 +101,7 @@ def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when
     open_issues = [
         {"number": 1, "title": "[broken-addon]: amnweb.orbit", "body": "Old problems\n"},
         {"number": 2, "title": "[broken-addon]: amnweb.todo", "body": "Problems\n"},
-        {"number": 3, "title": "[broken-addon]: amnweb.notes", "body": "Same\n"},
+        {"number": 3, "title": "[broken-addon]: amnweb.notes", "body": "Same\r\ntext\r\n"},
         {"number": 4, "title": "[submit-addon]: Clock", "body": ""},
     ]
     calls: list[tuple[tuple[str, ...], str | None]] = []
@@ -115,7 +115,7 @@ def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when
         {
             "amnweb.orbit": (Path("widgets/amnweb/orbit/1"), "New problems\n"),
             "amnweb.todo": (Path("widgets/amnweb/todo/3"), None),
-            "amnweb.notes": (Path("widgets/amnweb/notes/2"), "Same\n"),
+            "amnweb.notes": (Path("widgets/amnweb/notes/2"), "Same\ntext\n"),
             "amnweb.clock": (Path("widgets/amnweb/clock/1"), "Problems\n"),
             "amnweb.crypto": (Path("widgets/amnweb/crypto/1"), None),
         }

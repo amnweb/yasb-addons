@@ -209,7 +209,7 @@ def update_issues(results: dict[str, tuple[Path, str | None]]) -> None:
         issue = issues.get(addon_id)
         if body is not None and issue is None:
             gh("issue", "create", "--title", TITLE + addon_id, "--body-file", "-", body=body)
-        elif body is not None and issue["body"].strip() != body.strip():
+        elif body is not None and issue["body"].replace("\r\n", "\n").strip() != body.strip():
             gh("issue", "edit", str(issue["number"]), "--body-file", "-", body=body)
         elif body is None and issue is not None:
             comment = f"Version {folder.name} works with the newest YASB."
