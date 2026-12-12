@@ -195,6 +195,11 @@
           "version": 1,
           "released": "2026-11-26",
           "sha256": "6b9d994e5ad47e4efa6e50fc5b692c92229bfe601985d15441ba72952a6ce93e"
+        },
+        {
+          "version": 2,
+          "released": "2026-12-12",
+          "sha256": "1a83170cf7174944c16463bd62c0b647d06d92a50237625e25aa6e7e6152306f"
         }
       ]
     },
