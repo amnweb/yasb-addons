@@ -384,6 +384,11 @@
           "version": 1,
           "released": "2026-12-03",
           "sha256": "eebd838c1fd68b7f799b0478291d52b0e8d2ac89eb027c9d0d93cf2efca6562f"
+        },
+        {
+          "version": 2,
+          "released": "2026-12-11",
+          "sha256": "f6d2803b4a579cda86dd175ed20aa7b59d43e8c66d72d816f2c32467fcf84e3e"
         }
       ]
     },
