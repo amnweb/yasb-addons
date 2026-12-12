@@ -54,6 +54,19 @@ jobs:
         run: |
           pip install ./yasb-repo
 
+      # PyQt6 has no qmllint.
+      - name: Install qmllint
+        run: |
+          $qt = python -c "from PyQt6.QtCore import qVersion; print(qVersion())"
+          python -m venv qmllint-env
+          qmllint-env\Scripts\python -m pip install "PySide6-Essentials==$qt"
+          "QMLLINT=$PWD\qmllint-env\Scripts\pyside6-qmllint.exe" >> $env:GITHUB_ENV
+
+      - name: Make YASB's QML type info
+        working-directory: yasb-repo/src
+        run: |
+          python -m core.qml_typegen
+
       - name: Check the addon
         shell: bash
         env:

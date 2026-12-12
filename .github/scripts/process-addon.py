@@ -2,6 +2,7 @@ import datetime
 import difflib
 import fnmatch
 import html
+import importlib.util
 import io
 import json
 import os
@@ -347,6 +348,20 @@ def config_errors(root: Path) -> list[str]:
     return list(dict.fromkeys(errors))
 
 
+def yasb_problems(addon_id: str, folder: str, target: Path) -> list[str]:
+    """What the weekly check finds in the version: what qmllint finds with YASB's types, and what YASB logs while it
+    runs it."""
+    spec = importlib.util.spec_from_file_location("check_addons", Path(__file__).with_name("check-addons.py"))
+    assert spec is not None and spec.loader is not None
+    check_addons = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check_addons)
+    src = Path(os.environ.get("YASB_SRC", "yasb-repo/src")).resolve()
+    lint_found, run_found = check_addons.check(
+        addon_id, check_addons.TYPES[folder], target, src, check_addons.yasb_types(src)
+    )
+    return lint_found + run_found
+
+
 def theme_colors(path: Path, scheme) -> dict:
     """The theme's colours in a colour scheme: colors.*, then those of its bar, popup and menu."""
     from PyQt6.QtCore import QUrl
@@ -580,6 +595,8 @@ def process() -> None:
     with zipfile.ZipFile(target / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         for file, content in sorted(files.items()):
             archive.writestr(file, content)
+    if problems := yasb_problems(manifest["id"], folder, target):
+        raise SubmissionError(f"{main_file} does not work with YASB:\n" + "\n".join(problems))
     assets = addon / ASSETS
     assets.mkdir(exist_ok=True)
     if folder == "themes":
