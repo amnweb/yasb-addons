@@ -151,3 +151,19 @@ def test_an_issue_closes_once_a_newer_version_is_out_or_the_addon_is_removed(
         ("issue", "close", "84", "--comment", "Version 2 is out and passed the checks."),
         ("issue", "close", "86", "--comment", "The addon was removed from yasb-addons."),
     ]
+
+
+def test_a_list_type_links_the_docs_page_of_the_service_that_has_it(tmp_path: Path):
+    src = tmp_path / "src"
+    (tmp_path / "docs" / "services").mkdir(parents=True)
+    (tmp_path / "docs" / "services" / "(Service)-Brightness.md").write_text("## DisplayBrightness\n", encoding="utf-8")
+    (src / "core" / "qmltypes" / "Yasb").mkdir(parents=True)
+    (src / "core" / "qmltypes" / "Yasb" / "plugins.qmltypes").write_text(
+        'Module {\n    Component {\n        name: "DisplayBrightness"\n        Property { name: "displays"; type: "DisplayList" }\n'
+        '        Property { name: "brightness"; type: "int" }\n    }\n    Component {\n        name: "DisplayList"\n    }\n}\n',
+        encoding="utf-8",
+    )
+    assert check_addons.docs_pages(src) == {
+        "DisplayBrightness": "services/(Service)-Brightness.md",
+        "DisplayList": "services/(Service)-Brightness.md",
+    }

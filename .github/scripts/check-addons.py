@@ -160,12 +160,20 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
         return lint_found, run_found
 
 
-def docs_pages(docs: Path) -> dict[str, str]:
-    """The page of YASB's docs that describes each type."""
+def docs_pages(src: Path) -> dict[str, str]:
+    """The page of YASB's docs that describes each type. A type without its own heading, like the list a service
+    has, gets the page of that service."""
+    docs = src.parent / "docs"
     pages = {}
     for page in [*docs.glob("services/*.md"), *docs.glob("types/*.md")]:
         for name in re.findall(r"^## (\w+)$", page.read_text(encoding="utf-8"), re.MULTILINE):
             pages.setdefault(name, page.relative_to(docs).as_posix())
+    info = (src / "core" / "qmltypes" / "Yasb" / "plugins.qmltypes").read_text(encoding="utf-8")
+    components = {re.search(r'name: "(\w+)"', block)[1]: block for block in info.split("\n    Component {")[1:]}
+    for name, block in components.items():
+        for used in re.findall(r'type: "(\w+)"', block):
+            if name in pages and used in components:
+                pages.setdefault(used, pages[name])
     return pages
 
 
@@ -251,7 +259,7 @@ def main() -> None:
         return
     src = Path(os.environ.get("YASB_SRC", "yasb-repo/src")).resolve()
     disabled = json.loads(DISABLED.read_text(encoding="utf-8")) if DISABLED.is_file() else {}
-    types, pages = yasb_types(src), docs_pages(src.parent / "docs")
+    types, pages = yasb_types(src), docs_pages(src)
     results: dict[str, tuple[Path, str | None]] = {}
     for addon_id, kind, folder in newest_versions(disabled, set(os.environ.get("ADDONS", "").split())):
         print(f"Checking {addon_id} {folder.name}", flush=True)
