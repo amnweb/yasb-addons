@@ -21,12 +21,12 @@ jobs:
     steps:
       # The theme palette runs the submitted QML, so the token is not left in the checkout
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Install python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -43,7 +43,7 @@ jobs:
           echo "ref=${ref:?No YASB ref found}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout YASB repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: amnweb/yasb
           ref: ${{ steps.yasb.outputs.ref }}
