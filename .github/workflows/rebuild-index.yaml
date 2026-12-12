@@ -19,6 +19,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   index:
@@ -49,3 +50,10 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
+      - name: Close the issues of fixed addons
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python .github/scripts/check-addons.py --released

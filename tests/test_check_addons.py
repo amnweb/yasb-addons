@@ -62,7 +62,7 @@ def test_the_log_gives_the_addons_warnings_and_why_yasb_didnt_start(tmp_path: Pa
     root = (tmp_path / "widgets" / "amnweb.orbit").resolve()
     log = "\n".join(
         [
-            "2026-12-12 10:00:00,001 [INFO] [MainThread] [root/app_bar.py:129]: Bar test Created",
+            "2026-12-12 10:00:00,001 [INFO] [MainThread] [root/app_bar.py:129]: Bar test Created on Screen: Test",
             f"2026-12-12 10:00:01,002 [WARNING] [MainThread] [qt/log.py:86]: {root.as_uri()}/Orbit.qml:595:13: "
             "Unable to assign [undefined] to QString",
             f"2026-12-12 10:00:01,003 [WARNING] [MainThread] [qt/log.py:86]: {root.as_uri()}/Orbit.qml:595:13: "
@@ -76,6 +76,12 @@ def test_the_log_gives_the_addons_warnings_and_why_yasb_didnt_start(tmp_path: Pa
         "Orbit.qml:595:13: Unable to assign [undefined] to QString",
         "YASB could not start: bad config\nbars.test: unknown key",
     ]
+
+
+def test_a_run_where_yasb_showed_no_bar_and_said_nothing_stops_the_check(tmp_path: Path):
+    log = "2026-12-12 10:00:00,001 [INFO] [MainThread] [root/log.py:110]: YASB v3.0.0"
+    with pytest.raises(RuntimeError, match="YASB showed no bar"):
+        check_addons.log_problems(log, tmp_path)
 
 
 def test_a_widget_is_unpacked_where_yasb_installs_it_with_a_bar_that_shows_it(tmp_path: Path):
@@ -118,4 +124,30 @@ def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when
         (("issue", "edit", "1", "--body-file", "-"), "New problems\n"),
         (("issue", "close", "2", "--comment", "Version 3 works with the newest YASB."), None),
         (("issue", "create", "--title", "[broken-addon]: amnweb.clock", "--body-file", "-"), "Problems\n"),
+    ]
+
+
+def test_an_issue_closes_once_a_newer_version_is_out_or_the_addon_is_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.chdir(tmp_path)
+    for path in ("widgets/amnweb/orbit/1", "widgets/amnweb/orbit/2", "widgets/amnweb/todo/1"):
+        (tmp_path / path).mkdir(parents=True)
+    open_issues = [
+        {"number": 84, "title": "[broken-addon]: amnweb.orbit", "body": "@amnweb, version 1 of amnweb.orbit has"},
+        {"number": 85, "title": "[broken-addon]: amnweb.todo", "body": "@amnweb, version 1 of amnweb.todo has"},
+        {"number": 86, "title": "[broken-addon]: amnweb.gone", "body": "@amnweb, version 1 of amnweb.gone has"},
+    ]
+    calls: list[tuple[str, ...]] = []
+
+    def gh(*args: str, body: str | None = None) -> str:
+        calls.append(args)
+        return json.dumps(open_issues) if args[:2] == ("issue", "list") else ""
+
+    monkeypatch.setattr(check_addons, "gh", gh)
+    check_addons.close_released_issues()
+    assert calls[0][:6] == ("issue", "list", "--state", "open", "--author", "github-actions[bot]")
+    assert calls[1:] == [
+        ("issue", "close", "84", "--comment", "Version 2 is out and passed the checks."),
+        ("issue", "close", "86", "--comment", "The addon was removed from yasb-addons."),
     ]

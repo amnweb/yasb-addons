@@ -11,6 +11,7 @@ from pathlib import Path
 TYPES = {"widgets": "widget", "themes": "theme", "layouts": "layout", "configs": "config"}
 DISABLED = Path("disabled.json")
 TITLE = "[broken-addon]: "
+BOT = "github-actions[bot]"
 UPDATE_FORM = "https://github.com/amnweb/yasb-addons/issues/new?template=update-addon.yaml"
 DOCS = "https://github.com/amnweb/yasb/blob/main/docs/"
 # Layouts add their own properties to the bar, so a widget may use more than BarBase has
@@ -21,7 +22,9 @@ STOP_SECONDS = 15
 STOP_PIPE = r"\\.\pipe\yasb_pipe_cli"
 LOG_RECORD = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3} \[(\w+)\] \[[^\]]*\] \[[^\]]*\]: (.*)")
 STARTUP_ERRORS = ("YASB could not start", "YASB stopped while starting")
+BAR_SHOWN = "Created on Screen"
 MAX_LINES = 50
+REPORTED_VERSION = re.compile(r"version (\d+) of ")
 
 
 def newest_versions(disabled: dict[str, str], only: set[str]) -> list[tuple[str, str, Path]]:
@@ -89,11 +92,21 @@ def unpack(addon_id: str, kind: str, folder: Path, config: Path) -> Path:
         if kind == "theme":
             settings["theme"] = addon_id
         (config / "config.yaml").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    else:
+        import yaml
+
+        # The screens the author named aren't on the machine that runs the check
+        path = config / "config.yaml"
+        settings = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for bar in (settings.get("bars") or {}).values():
+            bar["screens"] = ["*"]
+        path.write_text(yaml.safe_dump(settings), encoding="utf-8")
     return root
 
 
 def log_problems(log: str, root: Path) -> list[str]:
-    """The warnings and errors in yasb.log that name the addon's files, and why YASB didn't start."""
+    """The warnings and errors in yasb.log that name the addon's files, and why YASB didn't start. Raises RuntimeError
+    when YASB neither showed a bar nor said why, as then nothing was checked."""
     records: list[list[str]] = []
     for line in log.splitlines():
         if match := LOG_RECORD.fullmatch(line):
@@ -108,6 +121,8 @@ def log_problems(log: str, root: Path) -> list[str]:
         for level, message in records
         if level in ("WARNING", "ERROR", "CRITICAL") and (names.search(message) or message.startswith(STARTUP_ERRORS))
     ]
+    if BAR_SHOWN not in log and not any(problem.startswith(STARTUP_ERRORS) for problem in problems):
+        raise RuntimeError("YASB showed no bar. The end of its log:\n" + "\n".join(log.splitlines()[-30:]))
     return list(dict.fromkeys(problems))
 
 
@@ -141,7 +156,7 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
         time.sleep(RUN_SECONDS)
         stop(process)
         log = config / "yasb.log"
-        run_found = log_problems(log.read_text(encoding="utf-8", errors="replace"), root) if log.is_file() else []
+        run_found = log_problems(log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "", root)
         return lint_found, run_found
 
 
@@ -179,15 +194,17 @@ def gh(*args: str, body: str | None = None) -> str:
     return subprocess.run(["gh", *args], input=body, capture_output=True, text=True, check=True).stdout
 
 
+def open_issues() -> dict[str, dict]:
+    """The open issues the bot opened for broken addons, by addon id."""
+    issues = json.loads(
+        gh("issue", "list", "--state", "open", "--author", BOT, "--limit", "1000", "--json", "number,title,body")
+    )
+    return {issue["title"].removeprefix(TITLE): issue for issue in issues if issue["title"].startswith(TITLE)}
+
+
 def update_issues(results: dict[str, tuple[Path, str | None]]) -> None:
     """Opens an issue for each broken addon, updates the ones whose problems changed, and closes the fixed ones."""
-    issues = {
-        issue["title"].removeprefix(TITLE): issue
-        for issue in json.loads(
-            gh("issue", "list", "--state", "open", "--limit", "1000", "--json", "number,title,body")
-        )
-        if issue["title"].startswith(TITLE)
-    }
+    issues = open_issues()
     for addon_id, (folder, body) in results.items():
         issue = issues.get(addon_id)
         if body is not None and issue is None:
@@ -197,6 +214,23 @@ def update_issues(results: dict[str, tuple[Path, str | None]]) -> None:
         elif body is None and issue is not None:
             comment = f"Version {folder.name} works with the newest YASB."
             gh("issue", "close", str(issue["number"]), "--comment", comment)
+
+
+def close_released_issues() -> None:
+    """Closes the issue of each broken addon that has a newer version out, as a new version passed the same checks
+    when it was submitted."""
+    for addon_id, issue in open_issues().items():
+        login, _, name = addon_id.partition(".")
+        reported = REPORTED_VERSION.search(issue["body"])
+        addon = next((Path(folder, login, name) for folder in TYPES if Path(folder, login, name).is_dir()), None)
+        if addon is None:
+            gh("issue", "close", str(issue["number"]), "--comment", "The addon was removed from yasb-addons.")
+            continue
+        if reported is None:
+            continue
+        newest = max((int(path.name) for path in addon.iterdir() if path.is_dir() and path.name.isdigit()), default=0)
+        if newest > int(reported[1]):
+            gh("issue", "close", str(issue["number"]), "--comment", f"Version {newest} is out and passed the checks.")
 
 
 def summary(results: dict[str, tuple[Path, str | None]], commit: str) -> str:
@@ -212,6 +246,9 @@ def summary(results: dict[str, tuple[Path, str | None]], commit: str) -> str:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--released"]:
+        close_released_issues()
+        return
     src = Path(os.environ.get("YASB_SRC", "yasb-repo/src")).resolve()
     disabled = json.loads(DISABLED.read_text(encoding="utf-8")) if DISABLED.is_file() else {}
     types, pages = yasb_types(src), docs_pages(src.parent / "docs")
