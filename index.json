@@ -417,7 +417,7 @@
       "type": "config",
       "author": "byvineet",
       "title": "SimplyBar",
-      "description": "A floating island bar with a quick-settings control center, weather, media with lyrics, wallpapers and hot corners",
+      "description": "A customizable Windows desktop bar with useful widgets, quick settings, and a clean, personal look.",
       "cover": "cover.png",
       "previews": [
         "preview-1.png",
@@ -431,6 +431,11 @@
           "version": 1,
           "released": "2026-12-08",
           "sha256": "e448cbf7c56e4690bfd4072982dd9f33d4dd2d0728f863fabadfd949b8c60400"
+        },
+        {
+          "version": 2,
+          "released": "2026-12-13",
+          "sha256": "511162db60270138a958da65503510e4940064c3d12596961a52d8362d97a33d"
         }
       ]
     },
