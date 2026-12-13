@@ -146,8 +146,14 @@ def stop(process: subprocess.Popen) -> None:
         process.wait()
 
 
+def log_parts(log: Path) -> list[Path]:
+    """yasb.log and the older parts YASB moved out of it when it grew too big, oldest first."""
+    older = [path for path in log.parent.glob(log.name + ".*") if path.suffix[1:].isdigit()]
+    return [*sorted(older, key=lambda path: int(path.suffix[1:]), reverse=True), log]
+
+
 def read_log(log: Path) -> str:
-    return log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+    return "".join(part.read_text(encoding="utf-8", errors="replace") for part in log_parts(log) if part.is_file())
 
 
 def data_folders(addon_id: str, kind: str, root: Path) -> set[str]:
@@ -196,8 +202,8 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
         stop(process)
         run_found = log_problems(read_log(log), root)
         files_found = misplaced_files(local / "YASB", data_folders(addon_id, kind, root))
-        for path in sorted(set(root.rglob("*")) - unpacked):
-            if path.is_file() and path != log:
+        for path in sorted(set(root.rglob("*")) - unpacked - set(log_parts(log))):
+            if path.is_file():
                 files_found.append(CONFIG_FOLDER + "\\" + "\\".join(path.relative_to(config).parts))
         return lint_found, run_found, files_found
 
