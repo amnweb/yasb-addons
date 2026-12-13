@@ -1,0 +1,17 @@
+- New Settings window with General, Appearance, Widgets and About pages. Change the theme, accent color, opacity, corner radius, which widgets show and where (left, center or right), hotkeys and widget options without editing config.yaml.
+- New setup wizard on first launch: a tour of the bar and widgets, weather city, font install, optional Matugen, and accent colors.
+- New Notes and Todo drawer on the left edge (Alt+Shift+N) for notes, tasks, priorities and calendar events.
+- New SimplyEnter command palette (Alt+Space): bar and Windows actions, math with =, run apps with >, and web search with ? on Google, DuckDuckGo or Bing.
+- New status pill for Wi-Fi, Bluetooth and volume, in place of amnweb.controlcenter on the main bar.
+- Settings are saved in %LOCALAPPDATA%\YASB\user-settings.json and kept when the config updates.
+- Weather, holidays, lyrics and city search all show the same online or offline state, and recover by themselves when you reconnect.
+- Popups, drawers, SimplyEnter, Settings and the setup wizard now open and close with the same animations, and Settings pages slide when you switch them.
+- Change City in Weather opens and closes with an animation and puts the cursor in the search box.
+- Widget cards in Settings, calendar event details, the Upcoming and Holidays lists, and bar colors animate when they change.
+- Clock and calendar: public holidays by country (also offline), upcoming events, your own events (Event, Festival, Birthday), week numbers, first day of the week, and up to eight world clocks. Fixed the month heading when moving between months and years.
+- Media: a small 5-bar visualizer on the bar and a 36-band one when the player is open and playing, scroll on the island to change volume, a lyrics timing offset from -1000 ms to +1000 ms, better track matching, and lyrics are kept in memory and retried.
+- Weather: keeps the last forecast when offline, shows when it was last updated, stops slow requests and lets you retry, and the hourly Now lines up again.
+- Control Center: Wi-Fi, Bluetooth, Focus Timers and Power have their own pages. Timers keep going across reloads, and Sign out, Restart and Shut down ask first.
+- Battery: switch the power mode, set your own low and critical levels, and change the Windows alerts.
+- Hot corners: the left and right corners each control Brightness, Volume or nothing, with their own size and scroll step.
+- System tray: the overflow popup scrolls when it gets tall, and pinning by drag and drop is more accurate.
