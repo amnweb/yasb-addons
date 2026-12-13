@@ -95,6 +95,42 @@ def test_a_widget_is_unpacked_where_yasb_installs_it_with_a_bar_that_shows_it(tm
     }
 
 
+def test_a_config_may_write_in_its_own_data_folder_and_in_those_of_the_addons_it_brings(tmp_path: Path):
+    for folder in ("widgets/yourname.Clock", "widgets/Notes", "themes/yourname.dark"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "widgets" / "loose.qml").write_text("Item {}", encoding="utf-8")
+    assert check_addons.data_folders("byvineet.simplybar", "config", tmp_path) == {
+        "byvineet.simplybar",
+        "yourname.clock",
+        "yourname.dark",
+    }
+    assert check_addons.data_folders("amnweb.Orbit", "widget", tmp_path) == {"amnweb.orbit"}
+
+
+def test_files_outside_yasbs_own_and_the_addons_data_folder_are_misplaced(tmp_path: Path):
+    for file in (
+        "addons/settings.json",
+        "cache/qmlcache/1a2b.qmlc",
+        "services/weather/locations.json",
+        "update_check.json",
+        "data/Amnweb.Orbit/notes.json",
+        "data/amnweb.todo/todo.json",
+        "data/notes.json",
+        "user-settings.json",
+    ):
+        (tmp_path / file).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / file).write_text("{}", encoding="utf-8")
+    assert check_addons.misplaced_files(tmp_path, {"amnweb.orbit"}) == [
+        "%LOCALAPPDATA%\\YASB\\data\\amnweb.todo\\todo.json",
+        "%LOCALAPPDATA%\\YASB\\data\\notes.json",
+        "%LOCALAPPDATA%\\YASB\\user-settings.json",
+    ]
+    body = check_addons.issue_body(
+        "amnweb.orbit", Path("widgets/amnweb/orbit/1"), [], [], ["%LOCALAPPDATA%\\YASB\\user-settings.json"], {}
+    )
+    assert "### Writes files outside its DataFolder\n\n```text\n%LOCALAPPDATA%\\YASB\\user-settings.json\n```\n" in body
+
+
 def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when_fixed(
     monkeypatch: pytest.MonkeyPatch,
 ):

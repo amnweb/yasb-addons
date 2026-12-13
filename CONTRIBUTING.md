@@ -95,8 +95,9 @@ The file `manifest.json`:
 5. In **About**, write what your addon does, what it needs, and what people have to change, such as their city.
 6. Submit the form.
 
-You get an answer in a few minutes. If something is wrong, it says what. Fix it and send the form again. If everything is
-fine, we look at your addon and add it. Then people install it with:
+You get an answer in a few minutes. We run your addon in YASB to see that it works and keeps its files in its data
+folder. If something is wrong, it says what. Fix it and send the form again. If everything is fine, we look at your
+addon and add it. Then people install it with:
 
 ```
 yasbc addons install john.weather
@@ -231,8 +232,18 @@ replaces theirs. YASB saves theirs first.
 - In QML: `Environment.value("USERPROFILE") + "/Pictures"`, with `import Yasb` at the top
 - In `config.yaml`: `$env:USERPROFILE/Pictures`
 
-**Saving data:** files your addon writes, such as its settings or a cache, must go in its data folder. Every addon gets
-its own, so addons can't overwrite each other's files, and updates don't touch it:
+**Saving data:** an addon called `john.weather` has two folders on the PC it's installed on:
+
+- `C:\Users\you\.config\yasb\widgets\john.weather`: the files from your ZIP. An update deletes this folder and puts the
+  new version in, so **don't save anything here**.
+- `C:\Users\you\AppData\Local\YASB\data\john.weather`: its data folder. **Save every file here**, such as settings, a
+  cache or notes. It stays when the addon updates.
+
+Don't save anywhere else in `C:\Users\you\AppData\Local\YASB` either. That folder is YASB's and other addons'.
+
+We test every addon we get. If it saves a file anywhere other than its data folder, we don't accept it.
+
+Get a file's path in the data folder with `dataFolder.file()`:
 
 ```qml
 import QtQuick
@@ -241,13 +252,13 @@ import Yasb.Common
 
 Item {
     readonly property DataFolder dataFolder: DataFolder {}
-    // %LOCALAPPDATA%\YASB\data\john.weather\state.json
+    // C:\Users\you\AppData\Local\YASB\data\john.weather\state.json
     readonly property string stateFile: dataFolder.file("state.json")
 }
 ```
 
-Read and write it with `FileStore.read(stateFile)` and `FileStore.write(stateFile, text)`. Don't save to a path of your
-own, such as one in `%LOCALAPPDATA%\YASB`, or in your addon's folder, which an update replaces.
+Read and write it with `FileStore.read(stateFile)` and `FileStore.write(stateFile, text)`. If your addon runs a script
+that saves a file, give the script this path, for example as an argument.
 
 **Never share** your `.env` file, it can hold your passwords. `.exe` and `.dll` files are not allowed. Leave
 `changes.txt` out of your ZIP, we write it from what you put in What changed.

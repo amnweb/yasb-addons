@@ -14,6 +14,10 @@ TITLE = "[broken-addon]: "
 BOT = "github-actions[bot]"
 UPDATE_FORM = "https://github.com/amnweb/yasb-addons/issues/new?template=update-addon.yaml"
 DOCS = "https://github.com/amnweb/yasb/blob/main/docs/"
+DATA_FOLDER_DOCS = f"{DOCS}types/(Type)-DataFolder.md"
+# What YASB itself keeps in %LOCALAPPDATA%\YASB, cache being Qt's compiled QML
+YASB_OWN = {"addons", "cache", "cloud", "services", "update_check.json"}
+CONFIG_FOLDER = "%USERPROFILE%\\.config\\yasb"
 # Layouts add their own properties to the bar, so a widget may use more than BarBase has
 BAR_TYPES = {"BarBase", "Bar", "IslandBar"}
 MISSING_MEMBER = re.compile(r'Member "(\w+)" not found on type "(\w+)"')
@@ -146,9 +150,32 @@ def read_log(log: Path) -> str:
     return log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
 
 
-def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) -> tuple[list[str], list[str]]:
-    """What qmllint finds in the addon as YASB installs it, and what YASB logs while it runs it from a config folder of
-    its own, for a few seconds after it shows a bar."""
+def data_folders(addon_id: str, kind: str, root: Path) -> set[str]:
+    """The folders in %LOCALAPPDATA%\\YASB\\data the addon may write in, in lower case: its own, and for a config also
+    those of the addons it brings, as DataFolder names them."""
+    if kind != "config":
+        return {addon_id.casefold()}
+    brought = {
+        path.name for name in ("widgets", "themes", "layouts") for path in (root / name).glob("*.*") if path.is_dir()
+    }
+    return {name.casefold() for name in (addon_id, *brought)}
+
+
+def misplaced_files(app_data: Path, allowed: set[str]) -> list[str]:
+    """The files in %LOCALAPPDATA%\\YASB that are neither YASB's own nor in one of the allowed data folders."""
+    files = []
+    for path in sorted(app_data.rglob("*")):
+        parts = path.relative_to(app_data).parts
+        if path.is_file() and parts[0] not in YASB_OWN:
+            if parts[0] != "data" or len(parts) < 3 or parts[1].casefold() not in allowed:
+                files.append("%LOCALAPPDATA%\\YASB\\" + "\\".join(parts))
+    return files
+
+
+def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) -> tuple[list[str], list[str], list[str]]:
+    """What qmllint finds in the addon as YASB installs it, what YASB logs while it runs it from a config folder of its
+    own for a few seconds after it shows a bar, and the files it wrote by then outside its DataFolder: elsewhere in
+    %LOCALAPPDATA%\\YASB, or in its own folder, which an update replaces."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         config, local = Path(temp, "config"), Path(temp, "local")
         config.mkdir()
@@ -156,6 +183,7 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
         root = unpack(addon_id, kind, folder, config)
         lint_found = lint(root, src, types)
         env = {**os.environ, "YASB_CONFIG_HOME": str(config), "LOCALAPPDATA": str(local)}
+        unpacked = set(root.rglob("*"))
         process = subprocess.Popen(
             [sys.executable, "main.py"], cwd=src, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
@@ -167,7 +195,11 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
             time.sleep(RUN_SECONDS)
         stop(process)
         run_found = log_problems(read_log(log), root)
-        return lint_found, run_found
+        files_found = misplaced_files(local / "YASB", data_folders(addon_id, kind, root))
+        for path in sorted(set(root.rglob("*")) - unpacked):
+            if path.is_file() and path != log:
+                files_found.append(CONFIG_FOLDER + "\\" + "\\".join(path.relative_to(config).parts))
+        return lint_found, run_found, files_found
 
 
 def docs_pages(src: Path) -> dict[str, str]:
@@ -187,7 +219,14 @@ def docs_pages(src: Path) -> dict[str, str]:
     return pages
 
 
-def issue_body(addon_id: str, folder: Path, lint_found: list[str], run_found: list[str], pages: dict[str, str]) -> str:
+def issue_body(
+    addon_id: str,
+    folder: Path,
+    lint_found: list[str],
+    run_found: list[str],
+    files_found: list[str],
+    pages: dict[str, str],
+) -> str:
     login = addon_id.partition(".")[0]
     lines = [f"@{login}, version {folder.name} of {addon_id} has problems with the newest YASB.", ""]
     if lint_found:
@@ -201,6 +240,9 @@ def issue_body(addon_id: str, folder: Path, lint_found: list[str], run_found: li
         lines.append("")
     if run_found:
         lines += ["### Errors while running in YASB", "", "```text", *run_found[:MAX_LINES], "```", ""]
+    if files_found:
+        lines += ["### Writes files outside its DataFolder", "", "```text", *files_found[:MAX_LINES], "```", ""]
+        lines += [f"Every file it writes has to be in its [DataFolder]({DATA_FOLDER_DOCS}).", ""]
     lines.append(
         f"Fix them and send a new version with the [Update addon]({UPDATE_FORM}) form. This issue is closed when a "
         "version without these problems is out."
@@ -273,9 +315,10 @@ def main() -> None:
     results: dict[str, tuple[Path, str | None]] = {}
     for addon_id, kind, folder in newest_versions(disabled, set(os.environ.get("ADDONS", "").split())):
         print(f"Checking {addon_id} {folder.name}", flush=True)
-        lint_found, run_found = check(addon_id, kind, folder, src, types)
-        found = lint_found or run_found
-        results[addon_id] = (folder, issue_body(addon_id, folder, lint_found, run_found, pages) if found else None)
+        lint_found, run_found, files_found = check(addon_id, kind, folder, src, types)
+        found = lint_found or run_found or files_found
+        body = issue_body(addon_id, folder, lint_found, run_found, files_found, pages) if found else None
+        results[addon_id] = (folder, body)
     commit = subprocess.run(["git", "-C", str(src), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     report = summary(results, commit.stdout.strip())
     print(report)

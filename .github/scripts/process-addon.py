@@ -349,17 +349,17 @@ def config_errors(root: Path) -> list[str]:
 
 
 def yasb_problems(addon_id: str, folder: str, target: Path) -> list[str]:
-    """What the weekly check finds in the version: what qmllint finds with YASB's types, and what YASB logs while it
-    runs it."""
+    """What the weekly check finds in the version: what qmllint finds with YASB's types, what YASB logs while it runs
+    it, and the files it writes outside its DataFolder."""
     spec = importlib.util.spec_from_file_location("check_addons", Path(__file__).with_name("check-addons.py"))
     assert spec is not None and spec.loader is not None
     check_addons = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(check_addons)
     src = Path(os.environ.get("YASB_SRC", "yasb-repo/src")).resolve()
-    lint_found, run_found = check_addons.check(
+    lint_found, run_found, files_found = check_addons.check(
         addon_id, check_addons.TYPES[folder], target, src, check_addons.yasb_types(src)
     )
-    return lint_found + run_found
+    return lint_found + run_found + [f"Writes {path} outside its DataFolder" for path in files_found]
 
 
 def theme_colors(path: Path, scheme) -> dict:
