@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -182,13 +183,17 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
     """What qmllint finds in the addon as YASB installs it, what YASB logs while it runs it from a config folder of its
     own for a few seconds after it shows a bar, and the files it wrote by then outside its DataFolder: elsewhere in
     %LOCALAPPDATA%\\YASB, or in its own folder, which an update replaces."""
+    # Qt takes LOCALAPPDATA from Windows, not from the variable, so YASB's folder in it is emptied for each addon
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        sys.exit("The check empties %LOCALAPPDATA%\\YASB, so it runs only on GitHub")
+    app_data = Path(os.environ["LOCALAPPDATA"], "YASB")
+    shutil.rmtree(app_data, ignore_errors=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
-        config, local = Path(temp, "config"), Path(temp, "local")
+        config = Path(temp, "config")
         config.mkdir()
-        local.mkdir()
         root = unpack(addon_id, kind, folder, config)
         lint_found = lint(root, src, types)
-        env = {**os.environ, "YASB_CONFIG_HOME": str(config), "LOCALAPPDATA": str(local)}
+        env = {**os.environ, "YASB_CONFIG_HOME": str(config)}
         unpacked = set(root.rglob("*"))
         process = subprocess.Popen(
             [sys.executable, "main.py"], cwd=src, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
@@ -201,7 +206,7 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
             time.sleep(RUN_SECONDS)
         stop(process)
         run_found = log_problems(read_log(log), root)
-        files_found = misplaced_files(local / "YASB", data_folders(addon_id, kind, root))
+        files_found = misplaced_files(app_data, data_folders(addon_id, kind, root))
         for path in sorted(set(root.rglob("*")) - unpacked - set(log_parts(log))):
             if path.is_file():
                 files_found.append(CONFIG_FOLDER + "\\" + "\\".join(path.relative_to(config).parts))
