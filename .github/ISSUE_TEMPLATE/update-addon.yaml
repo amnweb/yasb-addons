@@ -18,10 +18,11 @@ body:
     attributes:
       label: What changed
       description: >-
-        What is new or fixed in this version, shown in YASB as what's new in this version. Plain text only, Markdown
-        and HTML show as you typed them. For more than one change, start each line with -. Explain new options in
-        About below.
-      placeholder: Fixed the label when the list is empty
+        What is new or fixed in this version. YASB shows this text exactly as you type it, so don't use Markdown like
+        `#`, `**` or backticks. For more than one change, put each on its own line, starting with -.
+      placeholder: |
+        - Fixed the label when the list is empty
+        - Added a setting for the date format
     validations:
       required: true
   - type: textarea

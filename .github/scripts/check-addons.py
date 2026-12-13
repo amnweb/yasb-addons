@@ -18,6 +18,8 @@ DOCS = "https://github.com/amnweb/yasb/blob/main/docs/"
 BAR_TYPES = {"BarBase", "Bar", "IslandBar"}
 MISSING_MEMBER = re.compile(r'Member "(\w+)" not found on type "(\w+)"')
 RUN_SECONDS = 10
+# A slow machine can take longer than RUN_SECONDS just to show the bar
+START_SECONDS = 60
 STOP_SECONDS = 15
 STOP_PIPE = r"\\.\pipe\yasb_pipe_cli"
 LOG_RECORD = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3} \[(\w+)\] \[[^\]]*\] \[[^\]]*\]: (.*)")
@@ -140,9 +142,13 @@ def stop(process: subprocess.Popen) -> None:
         process.wait()
 
 
+def read_log(log: Path) -> str:
+    return log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+
+
 def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) -> tuple[list[str], list[str]]:
-    """What qmllint finds in the addon as YASB installs it, and what YASB logs while it runs it for a few seconds from
-    a config folder of its own."""
+    """What qmllint finds in the addon as YASB installs it, and what YASB logs while it runs it from a config folder of
+    its own, for a few seconds after it shows a bar."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         config, local = Path(temp, "config"), Path(temp, "local")
         config.mkdir()
@@ -153,10 +159,14 @@ def check(addon_id: str, kind: str, folder: Path, src: Path, types: set[str]) ->
         process = subprocess.Popen(
             [sys.executable, "main.py"], cwd=src, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
-        time.sleep(RUN_SECONDS)
-        stop(process)
         log = config / "yasb.log"
-        run_found = log_problems(log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "", root)
+        deadline = time.monotonic() + START_SECONDS
+        while process.poll() is None and time.monotonic() < deadline and BAR_SHOWN not in read_log(log):
+            time.sleep(1)
+        if process.poll() is None:
+            time.sleep(RUN_SECONDS)
+        stop(process)
+        run_found = log_problems(read_log(log), root)
         return lint_found, run_found
 
 
