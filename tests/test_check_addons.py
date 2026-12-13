@@ -84,6 +84,12 @@ def test_a_run_where_yasb_showed_no_bar_and_said_nothing_stops_the_check(tmp_pat
         check_addons.log_problems(log, tmp_path)
 
 
+def test_the_log_is_read_with_the_parts_yasb_moved_out_of_it_oldest_first(tmp_path: Path):
+    for name, text in {"yasb.log": "c\n", "yasb.log.1": "b\n", "yasb.log.2": "a\n", "yasb.log.old": "x\n"}.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    assert check_addons.read_log(tmp_path / "yasb.log") == "a\nb\nc\n"
+
+
 def test_a_widget_is_unpacked_where_yasb_installs_it_with_a_bar_that_shows_it(tmp_path: Path):
     folder = _version(tmp_path, "widgets/amnweb/orbit/1", {"Orbit.qml": "Item {}"})
     config = tmp_path / "config"
