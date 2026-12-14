@@ -483,6 +483,29 @@
           "sha256": "63bd47bf16ed962f737d21ac8e32122554c834064bf895490908c3e31513018c"
         }
       ]
+    },
+    {
+      "id": "yuvynn.littlepond",
+      "type": "config",
+      "author": "yuvynn",
+      "title": "LittlePond",
+      "description": "A YASB 3.0 sidebar theme inspired by Pond (bflycomputer/pond-interface).",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.jpg",
+        "preview-2.jpg",
+        "preview-3.jpg",
+        "preview-4.jpg",
+        "preview-5.jpg"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-13",
+          "sha256": "026ea237721bcacb0a9958e8657a1594224eac14be18253615af5f584a440e19"
+        }
+      ],
+      "homepage": "https://github.com/yuvynn/LittlePond"
     }
   ]
 }
