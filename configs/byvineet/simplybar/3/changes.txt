@@ -1,0 +1,1 @@
+Moved all persistent widget data and script outputs to YASB's DataFolder, fixed a Settings sidebar contrast issue, and cleaned up the package.
