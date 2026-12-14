@@ -32,6 +32,12 @@ STARTUP_ERRORS = ("YASB could not start", "YASB stopped while starting")
 BAR_SHOWN = "Created on Screen"
 MAX_LINES = 50
 REPORTED_VERSION = re.compile(r"version (\d+) of ")
+LABELS = {
+    "submit-addon": ("0e8a16", "A new addon sent with the Submit form"),
+    "update-addon": ("1d76db", "A new version sent with the Update form"),
+    "needs-fixes": ("d93f0b", "The addon has problems its author has to fix"),
+    "incompatible": ("b60205", "The addon doesn't work with the newest YASB"),
+}
 
 
 def newest_versions(disabled: dict[str, str], only: set[str]) -> list[tuple[str, str, Path]]:
@@ -265,6 +271,11 @@ def gh(*args: str, body: str | None = None) -> str:
     return subprocess.run(["gh", *args], input=body, capture_output=True, text=True, check=True).stdout
 
 
+def create_labels() -> None:
+    for name, (color, description) in LABELS.items():
+        gh("label", "create", name, "--color", color, "--description", description, "--force")
+
+
 def open_issues() -> dict[str, dict]:
     """The open issues the bot opened for broken addons, by addon id."""
     issues = json.loads(
@@ -279,7 +290,8 @@ def update_issues(results: dict[str, tuple[Path, str | None]]) -> None:
     for addon_id, (folder, body) in results.items():
         issue = issues.get(addon_id)
         if body is not None and issue is None:
-            gh("issue", "create", "--title", TITLE + addon_id, "--body-file", "-", body=body)
+            labels = ("--label", "incompatible", "--label", "needs-fixes")
+            gh("issue", "create", "--title", TITLE + addon_id, *labels, "--body-file", "-", body=body)
         elif body is not None and issue["body"].replace("\r\n", "\n").strip() != body.strip():
             gh("issue", "edit", str(issue["number"]), "--body-file", "-", body=body)
         elif body is None and issue is not None:
@@ -320,6 +332,9 @@ def main() -> None:
     if sys.argv[1:] == ["--released"]:
         close_released_issues()
         return
+    if sys.argv[1:] == ["--labels"]:
+        create_labels()
+        return
     src = Path(os.environ.get("YASB_SRC", "yasb-repo/src")).resolve()
     disabled = json.loads(DISABLED.read_text(encoding="utf-8")) if DISABLED.is_file() else {}
     types, pages = yasb_types(src), docs_pages(src)
@@ -337,6 +352,7 @@ def main() -> None:
         with open(path, "a", encoding="utf-8") as file:
             file.write(report)
     if os.environ.get("OPEN_ISSUES") == "true":
+        create_labels()
         update_issues(results)
 
 

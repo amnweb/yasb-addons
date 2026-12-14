@@ -1,7 +1,7 @@
 name: Submit an addon
 description: Add a new widget, theme, layout or config to the addon library.
 title: "[submit-addon]: "
-labels: ["addon"]
+labels: ["submit-addon"]
 body:
   - type: dropdown
     id: type

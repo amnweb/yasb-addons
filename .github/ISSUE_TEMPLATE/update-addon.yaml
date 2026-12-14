@@ -1,7 +1,7 @@
 name: Update an addon
 description: Publish a new version of a widget, theme, layout or config you submitted before.
 title: "[update-addon]: "
-labels: ["addon-update"]
+labels: ["update-addon"]
 body:
   - type: upload
     id: files

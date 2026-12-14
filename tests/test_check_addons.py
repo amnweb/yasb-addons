@@ -165,8 +165,30 @@ def test_issues_open_for_broken_addons_change_with_their_problems_and_close_when
     assert calls[1:] == [
         (("issue", "edit", "1", "--body-file", "-"), "New problems\n"),
         (("issue", "close", "2", "--comment", "Version 3 works with the newest YASB."), None),
-        (("issue", "create", "--title", "[broken-addon]: amnweb.clock", "--body-file", "-"), "Problems\n"),
+        (
+            (
+                "issue",
+                "create",
+                "--title",
+                "[broken-addon]: amnweb.clock",
+                "--label",
+                "incompatible",
+                "--label",
+                "needs-fixes",
+                "--body-file",
+                "-",
+            ),
+            "Problems\n",
+        ),
     ]
+
+
+def test_every_label_is_created_or_updated(monkeypatch: pytest.MonkeyPatch):
+    calls: list[tuple[str, ...]] = []
+    monkeypatch.setattr(check_addons, "gh", lambda *args, body=None: calls.append(args) or "")
+    check_addons.create_labels()
+    assert [call[2] for call in calls] == ["submit-addon", "update-addon", "needs-fixes", "incompatible"]
+    assert all(call[:2] == ("label", "create") and call[-1] == "--force" for call in calls)
 
 
 def test_an_issue_closes_once_a_newer_version_is_out_or_the_addon_is_removed(

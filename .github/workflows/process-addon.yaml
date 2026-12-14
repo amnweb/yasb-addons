@@ -18,6 +18,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    env:
+      ADDON_LABEL: ${{ startsWith(github.event.issue.title, '[submit-addon]:') && 'submit-addon' || 'update-addon' }}
     steps:
       # The theme palette runs the submitted QML, so the token is not left in the checkout
       - name: Checkout code
@@ -29,6 +31,16 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Label the issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python .github/scripts/check-addons.py --labels
+          gh issue edit "$ISSUE_NUMBER" --add-label "$ADDON_LABEL"
 
       - name: Find YASB ref
         id: yasb
@@ -97,6 +109,7 @@ jobs:
             fi
           } > comment.md
           gh issue comment "$ISSUE_NUMBER" --body-file comment.md
+          gh issue edit "$ISSUE_NUMBER" --add-label needs-fixes
           gh issue close "$ISSUE_NUMBER"
 
       - name: Create Pull Request
@@ -122,6 +135,7 @@ jobs:
             Submitted in #${{ github.event.issue.number }}
           base: main
           branch: addon-${{ github.event.issue.number }}
+          labels: ${{ env.ADDON_LABEL }}
 
       - name: Comment the diff
         shell: bash
