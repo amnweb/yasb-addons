@@ -1,8 +1,1 @@
-Moved all persistent widget data and script outputs to YASB's `DataFolder`, fixed a Settings sidebar contrast issue, and cleaned up the package:
-
-* Migrated `user-settings.json`, `notes-todo.json`, `focus-timers.ini`, and `pomodoro.ini` to `DataFolder`.
-* Updated `Wallpapers.qml` and `matugen-theme.ps1` to store `matugen-palette.json`, `matugen-cache.json`, and `matugen-state.txt` inside `DataFolder`.
-* Updated `OnboardingWindow.qml` and `install-fonts.ps1` to store `simplybar-fonts.txt` inside `DataFolder`.
-* Fixed the Settings sidebar background alpha in `SettingsWindow.qml` so text stays legible in both Dark and Light modes.
-* Updated autostart toggling in `SettingsWindow.qml` to resolve `yasbc.exe` from `PATH` before falling back to the default install directory.
-* Converted `CHANGELOG.md` to plain-text `CHANGELOG.txt` and removed unused files.
+Moved all persistent widget data and script outputs to YASB's DataFolder, fixed a Settings sidebar contrast issue, and cleaned up the package.
