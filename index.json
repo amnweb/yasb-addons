@@ -477,6 +477,22 @@
       "homepage": "https://github.com/markox92/Orrery"
     },
     {
+      "id": "markox92.zoomies",
+      "type": "widget",
+      "author": "markox92",
+      "title": "Zoomies",
+      "description": "A cat, dog, horse or parrot with the zoomies on your bar. The busier your CPU, the faster it goes",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-16",
+          "sha256": "856fb031a7c6fcfd73013dba8582d600d1839c7a5a9c439d590d8dc573e037b4"
+        }
+      ]
+    },
+    {
       "id": "video-nomad.lhm",
       "type": "widget",
       "author": "video-nomad",
