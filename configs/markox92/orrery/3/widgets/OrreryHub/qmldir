@@ -1,0 +1,4 @@
+singleton OrreryStore 1.0 OrreryStore.qml
+OrreryHub 1.0 OrreryHub.qml
+OrreryRing 1.0 OrreryRing.qml
+OrrerySettingsPanel 1.0 OrrerySettingsPanel.qml
