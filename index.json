@@ -467,6 +467,11 @@
           "version": 2,
           "released": "2026-12-12",
           "sha256": "566a34dec5eaaa4bbf683de95cf40a06215fd7f2948a54c9a0620ad8eeb7477a"
+        },
+        {
+          "version": 3,
+          "released": "2026-12-16",
+          "sha256": "d679ea04d0b43e5a818b8a4c38323bef9341cdc7e4bdf13e9962ae12f3549aec"
         }
       ],
       "homepage": "https://github.com/markox92/Orrery"
