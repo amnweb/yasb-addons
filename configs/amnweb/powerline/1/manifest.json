@@ -1,0 +1,8 @@
+{
+  "id": "amnweb.powerline",
+  "type": "config",
+  "title": "Powerline",
+  "description": "A terminal-style powerline bar drawn in vectors: arrow, round, slant or block separators, eight colour schemes you switch live, and komorebi or GlazeWM workspaces",
+  "version": 1,
+  "released": "2026-12-16"
+}

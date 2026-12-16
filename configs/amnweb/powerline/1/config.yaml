@@ -1,0 +1,30 @@
+update_check: true
+theme: powerline
+bars:
+  powerline:
+    layout: powerline
+    screens:
+      - "*"
+    edge: top
+    # The window runs the whole edge; the layout draws the bar floating inside it, 4 pixels from the screen's edge, or
+    # across all of it, as picked in the control center. Both styles share this thickness
+    thickness: 32
+    reserve_space: true
+    widgets:
+      # Segments in left point right, segments in right point left; the first and last get rounded caps
+      left:
+        - PlSession
+        - PlWorkspaces
+        - PlWindow
+      center:
+        - PlMedia
+      # Widgets that aren't segments, left of the right chain
+      tray:
+        - Systray
+      right:
+        - PlNetwork
+        - PlCpu
+        - PlMemory
+        - PlVolume
+        - PlBattery
+        - PlClock
