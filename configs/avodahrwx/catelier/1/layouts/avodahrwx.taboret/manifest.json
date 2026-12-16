@@ -1,0 +1,8 @@
+{
+  "id": "avodahrwx.taboret",
+  "type": "layout",
+  "title": "Taboret: a bar of pills",
+  "description": "A floating bar where each group of widgets sits on its own pill, and an empty pill disappears. It works with the Purrlescence theme for corners and spacing",
+  "version": 1,
+  "released": "2026-12-03"
+}
