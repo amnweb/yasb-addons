@@ -1,0 +1,93 @@
+# Catelier: a quiet Catppuccin bar for YASB 3. https://github.com/avodahrwx/catelier
+#
+# Your settings (flavor, accent, translucency, corners, spacing and border) are in the panel that opens from the dots
+# button at the right end of the bar. They're kept in %LOCALAPPDATA%\YASB\data\avodahrwx.prefs\avodahrwx.catelier.json.
+# The window manager pill: avodahrwx.komorebi for komorebi, avodahrwx.glazewm for GlazeWM,
+# or WindowsDesktops for neither. Change it on both bars.
+
+update_check: true
+theme: catelier
+
+bars:
+  primary-bar:
+    layout: avodahrwx.taboret
+    screens:
+      - primary
+    edge: top
+    thickness: 40
+    margin:
+      top: 4
+      left: 8
+      right: 8
+      bottom: 4
+    reserve_space: true
+    always_on_top: false
+    backdrop: true
+    animation:
+      type: fade
+      duration: 200
+    widgets:
+      launcher:
+        - Launchpad
+      wm:
+        - avodahrwx.komorebi
+      window:
+        - ActiveWindow
+      time:
+        - Clock
+        - ClockDate
+      media:
+        - Media
+        - AudioVisualizer
+      metrics:
+        - Memory
+        - Cpu
+        - Gpu
+        - CatelierDrives
+        - NetworkTraffic
+      controls:
+        - Systray
+        - Bluetooth
+        - Network
+        - CatelierDisplays
+        - Volume
+        - CatelierControls
+      status:
+        - Updates
+        - Github
+        - Notifications
+      power:
+        - PowerMenu
+      end:
+        - CatelierPrefs
+
+  # Every other screen: a slim bar with the launcher, window manager, window and time
+  secondary-bar:
+    layout: avodahrwx.taboret
+    screens:
+      - "*"
+    edge: top
+    thickness: 40
+    margin:
+      top: 4
+      left: 8
+      right: 8
+      bottom: 4
+    reserve_space: true
+    always_on_top: false
+    backdrop: true
+    animation:
+      type: fade
+      duration: 200
+    widgets:
+      launcher:
+        - Launchpad
+      wm:
+        - avodahrwx.komorebi
+      window:
+        - ActiveWindow
+      time:
+        - Clock
+        - ClockDate
+      end:
+        - CatelierPrefs
