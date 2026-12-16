@@ -1,0 +1,10 @@
+singleton Powerline 1.0 Powerline.qml
+Segment 1.0 Segment.qml
+PlPopup 1.0 PlPopup.qml
+Sparkline 1.0 Sparkline.qml
+Chevron 1.0 Chevron.qml
+IconButton 1.0 IconButton.qml
+InfoRow 1.0 InfoRow.qml
+Meter 1.0 Meter.qml
+Caption 1.0 Caption.qml
+PlSlider 1.0 PlSlider.qml
