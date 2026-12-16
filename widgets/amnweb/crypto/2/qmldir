@@ -1,0 +1,5 @@
+singleton CryptoStore 1.0 CryptoStore.qml
+Crypto 1.0 Crypto.qml
+CryptoSettings 1.0 CryptoSettings.qml
+CoinLogo 1.0 CoinLogo.qml
+IconButton 1.0 IconButton.qml
