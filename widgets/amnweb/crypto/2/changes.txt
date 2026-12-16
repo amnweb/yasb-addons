@@ -1,0 +1,10 @@
+- New design for the whole widget, with cleaner graphs
+- Added a Settings page in the popup, so you no longer need to edit the file to change what the bar shows
+- Added a portfolio with its total value and 24h change
+- Added price alerts with Windows notifications
+- Added gold and silver
+- Added price formats for the bar, so very small prices stay short
+- Added the Indonesian rupiah to the currencies
+- Adding, pinning, moving and removing coins is now in Settings
+- Removed the rank and the CoinGecko button
+- Your coins and currency are kept when you update
