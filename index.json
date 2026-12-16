@@ -85,17 +85,25 @@
       "type": "widget",
       "author": "amnweb",
       "title": "Crypto",
-      "description": "Crypto prices on your bar from CoinGecko, with a watchlist, 7-day charts and 1h, 24h and 7d changes",
+      "description": "Crypto prices on your bar from CoinGecko, with a watchlist, a portfolio, price alerts, 7-day charts, and gold and silver",
       "cover": "cover.png",
       "previews": [
         "preview-1.png",
-        "preview-2.png"
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
       ],
       "versions": [
         {
           "version": 1,
           "released": "2026-12-08",
           "sha256": "2759fa7e4e8403c7350c10f437e6e6ec2cbaa7292a7602e3dfcc387c59854af6"
+        },
+        {
+          "version": 2,
+          "released": "2026-12-15",
+          "sha256": "7916f89facca9f83f42458a8dc182b583ab88a8b105999bae53b599a8fdf2f57"
         }
       ]
     },
