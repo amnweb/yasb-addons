@@ -366,6 +366,27 @@
       ]
     },
     {
+      "id": "avodahrwx.catelier",
+      "type": "config",
+      "author": "avodahrwx",
+      "title": "Catelier",
+      "description": "A quiet Catppuccin bar of pills: launcher, workspaces, window, clock, media, metrics with drive health, controls and status. Works with komorebi, GlazeWM or plain Windows",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-15",
+          "sha256": "47e39146e6ee7a8e63cf5369c21d3df93c586e0aec467b51d98f5ee15a305aba"
+        }
+      ]
+    },
+    {
       "id": "avodahrwx.displays",
       "type": "widget",
       "author": "avodahrwx",
