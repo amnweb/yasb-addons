@@ -164,6 +164,28 @@
       ]
     },
     {
+      "id": "amnweb.neobrutal",
+      "type": "config",
+      "author": "amnweb",
+      "title": "Neobrutal",
+      "description": "Neo-brutalist bar with matching popups and menus, and seven color themes",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-16",
+          "sha256": "36995d3d787a529055a6ea69a2ee40204c893c86519f92c67cd0be21bbb3a5c6"
+        }
+      ]
+    },
+    {
       "id": "amnweb.nord",
       "type": "theme",
       "author": "amnweb",
