@@ -1,0 +1,31 @@
+update_check: true
+theme: neobrutal
+bars:
+  yasb-bar:
+    layout: neobrutal
+    screens:
+      - "*"
+    edge: top
+    thickness: 48
+    margin:
+      top: 6
+      left: 6
+      right: 6
+    reserve_space: true
+    backdrop: false
+    widgets:
+      left:
+        - PowerMenu
+        - WindowsDesktops
+        - ActiveWindow
+      center:
+        - Media
+        - Cpu
+        - Memory
+      right:
+        - Systray
+        - Volume
+        - Network
+        - BrutTheme
+        - BrutClock
+        - Notifications
