@@ -285,6 +285,28 @@
       ]
     },
     {
+      "id": "amnweb.powerline",
+      "type": "config",
+      "author": "amnweb",
+      "title": "Powerline",
+      "description": "A terminal-style powerline bar drawn in vectors: arrow, round, slant or block separators, eight colour schemes you switch live, and komorebi or GlazeWM workspaces",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-16",
+          "sha256": "fd0bfef26b72d56bf3ae2bc4d4204d49f8bebc0c58ac3f33bffa99ecdca58884"
+        }
+      ]
+    },
+    {
       "id": "amnweb.rosepine",
       "type": "theme",
       "author": "amnweb",
