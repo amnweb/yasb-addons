@@ -116,6 +116,22 @@
       ]
     },
     {
+      "id": "amnweb.floatingislands",
+      "type": "layout",
+      "author": "amnweb",
+      "title": "Floating Islands",
+      "description": "Every widget on its own floating island",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-16",
+          "sha256": "b55aa7d40460c262a8f8906b0ba614a565255ed9e9f10b3a144ff87af14b7c54"
+        }
+      ]
+    },
+    {
       "id": "amnweb.gruvbox",
       "type": "theme",
       "author": "amnweb",
