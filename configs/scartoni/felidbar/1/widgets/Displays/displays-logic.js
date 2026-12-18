@@ -1,0 +1,413 @@
+// The rules behind the Displays widget: reading the helper's output, the tiles, the display settings, the Prefs
+// entries, the right click's target and the bar icon. Plain JavaScript: QML imports it with `import "displays-logic.js" as Logic`,
+// and Node loads it for the tests.
+
+var LAYOUTS = ["extend", "clone", "single", "other"]
+// The right click's pair until the user picks one in Prefs
+var DEFAULT_FIRST = "extend"
+var DEFAULT_SECOND = "only:main"
+
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+var ROTATIONS = [0, 90, 180, 270]
+
+function positiveInt(value) {
+    return typeof value === "number" && isFinite(value) && value > 0 && Math.floor(value) === value
+}
+
+function byHighest(a, b) {
+    return b - a
+}
+
+// An active monitor's display settings from the helper's mode, rotation, hdr, modes and native fields, or null for a
+// monitor that's off or a report without them
+function parseDisplay(monitor) {
+    if (monitor.active !== true || !isObject(monitor.mode) || !Array.isArray(monitor.modes))
+        return null
+    var mode = monitor.mode
+    if (!positiveInt(mode.width) || !positiveInt(mode.height) || !positiveInt(mode.rate))
+        return null
+    var modes = []
+    monitor.modes.forEach(function (entry) {
+        if (!isObject(entry) || !positiveInt(entry.width) || !positiveInt(entry.height) || !Array.isArray(entry.rates))
+            return
+        var rates = entry.rates.filter(function (rate) { return positiveInt(rate) }).sort(byHighest)
+        if (rates.length > 0)
+            modes.push({ width: entry.width, height: entry.height, rates: rates })
+    })
+    var native = isObject(monitor.native) && positiveInt(monitor.native.width) && positiveInt(monitor.native.height)
+        ? { width: monitor.native.width, height: monitor.native.height } : null
+    var hdr = isObject(monitor.hdr) ? monitor.hdr : {}
+    return {
+        width: mode.width,
+        height: mode.height,
+        rate: mode.rate,
+        hz: typeof mode.hz === "number" && isFinite(mode.hz) && mode.hz > 0 ? mode.hz : mode.rate,
+        rotation: ROTATIONS.indexOf(monitor.rotation) >= 0 ? monitor.rotation : 0,
+        hdrSupported: hdr.supported === true,
+        hdrOn: hdr.on === true,
+        modes: modes,
+        native: native,
+    }
+}
+
+// The change waiting for Keep, from the helper: { id, label, deadline } (deadline in Unix milliseconds), or null
+function parsePending(value) {
+    if (!isObject(value) || typeof value.id !== "string" || value.id === ""
+            || typeof value.deadline !== "number" || !isFinite(value.deadline))
+        return null
+    return { id: value.id, label: typeof value.label === "string" ? value.label : "", deadline: value.deadline }
+}
+
+// The helper's output as { ok, state, error }. A state is { layout, monitors, pending }, and each monitor
+// { id, name, connection, active, main, hmonitor, display }; hmonitor is the monitor's Windows handle (HMONITOR) as a
+// number, 0 when the monitor is off; display is the monitor's settings (see parseDisplay) or null
+function parseState(text) {
+    var parsed
+    try {
+        parsed = JSON.parse(text)
+    } catch (error) {
+        return { ok: false, state: null, error: "The helper's output isn't JSON" }
+    }
+    if (!isObject(parsed))
+        return { ok: false, state: null, error: "The helper's output isn't an object" }
+    if (typeof parsed.error === "string")
+        return { ok: false, state: null, error: parsed.error }
+    if (LAYOUTS.indexOf(parsed.layout) < 0 || !Array.isArray(parsed.monitors))
+        return { ok: false, state: null, error: "The helper's output has no layout or monitors" }
+    var monitors = []
+    for (var i = 0; i < parsed.monitors.length; i++) {
+        var monitor = parsed.monitors[i]
+        if (!isObject(monitor) || typeof monitor.id !== "string" || monitor.id === "")
+            return { ok: false, state: null, error: "Monitor " + (i + 1) + " in the helper's output has no id" }
+        monitors.push({
+            id: monitor.id,
+            name: typeof monitor.name === "string" && monitor.name !== "" ? monitor.name : "Monitor " + (i + 1),
+            connection: typeof monitor.connection === "string" ? monitor.connection : "",
+            active: monitor.active === true,
+            main: monitor.main === true,
+            hmonitor: typeof monitor.hmonitor === "number" && isFinite(monitor.hmonitor) ? monitor.hmonitor : 0,
+            display: parseDisplay(monitor),
+        })
+    }
+    return { ok: true, state: { layout: parsed.layout, monitors: monitors, pending: parsePending(parsed.pending) },
+        error: "" }
+}
+
+// The message the helper wrote as {"error": "..."} in its error output, or fallback when there is none
+function errorText(errorOutput, fallback) {
+    var lines = String(errorOutput === undefined || errorOutput === null ? "" : errorOutput).split(/\r?\n/)
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim()
+        if (line === "")
+            continue
+        try {
+            var parsed = JSON.parse(line)
+            if (isObject(parsed) && typeof parsed.error === "string")
+                return parsed.error
+        } catch (error) {
+            // A line of PowerShell's own error text
+        }
+    }
+    return fallback
+}
+
+function monitorsOf(state) {
+    return isObject(state) && Array.isArray(state.monitors) ? state.monitors : []
+}
+
+function activeMonitors(state) {
+    return monitorsOf(state).filter(function (monitor) { return monitor.active })
+}
+
+function indexOf(state, id) {
+    var list = monitorsOf(state)
+    for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id)
+            return i
+    }
+    return -1
+}
+
+function find(state, id) {
+    var index = indexOf(state, id)
+    return index >= 0 ? monitorsOf(state)[index] : null
+}
+
+// A monitor's display settings straight from the state, or null for a monitor that's gone, off or has none
+function displayOf(state, id) {
+    var monitor = find(state, id)
+    return monitor && isObject(monitor.display) ? monitor.display : null
+}
+
+// The main display, or the first monitor that's on when none is marked
+function mainMonitor(state) {
+    var list = monitorsOf(state)
+    for (var i = 0; i < list.length; i++) {
+        if (list[i].main)
+            return list[i]
+    }
+    var on = activeMonitors(state)
+    return on.length > 0 ? on[0] : null
+}
+
+// The monitor's name, with its number when another connected monitor has the same name
+function displayName(state, monitor) {
+    var same = monitorsOf(state).filter(function (other) { return other.name === monitor.name }).length
+    return same > 1 ? monitor.name + " (" + (indexOf(state, monitor.id) + 1) + ")" : monitor.name
+}
+
+// Under the monitor's name in the popup: its number, its connection, and whether it's the main display or off
+function subtitle(state, monitor, tr) {
+    var parts = [tr("displays.numbered").arg(indexOf(state, monitor.id) + 1)]
+    if (monitor.connection !== "")
+        parts.push(monitor.connection)
+    if (!monitor.active)
+        parts.push(tr("common.powerOff"))
+    else if (monitor.main)
+        parts.push(tr("displays.main"))
+    return parts.join(" · ")
+}
+
+// The layout in use as a tile's value: "extend" or "clone" with every monitor on, "only:ID" with one on, and ""
+// for anything else, such as two of three monitors extended
+function current(state) {
+    var list = monitorsOf(state)
+    var on = activeMonitors(state)
+    if (on.length === 0)
+        return ""
+    if (state.layout === "single" && on.length === 1)
+        return "only:" + on[0].id
+    if (on.length === list.length && (state.layout === "extend" || state.layout === "clone"))
+        return state.layout
+    return ""
+}
+
+// The tiles in order: Extended, Mirrored, then one per monitor. Each is { value, label, screens }, where screens
+// says for each monitor whether the tile's drawing lights it, and Mirrored draws a single screen. There are none
+// with fewer than two monitors
+function tiles(state, tr) {
+    var list = monitorsOf(state)
+    if (list.length < 2)
+        return []
+    var result = [
+        { value: "extend", label: tr("displays.extended"), screens: list.map(function () { return true }) },
+        { value: "clone", label: tr("displays.mirrored"), screens: [true] },
+    ]
+    list.forEach(function (monitor) {
+        result.push({
+            value: "only:" + monitor.id,
+            label: tr("displays.only").arg(displayName(state, monitor)),
+            screens: list.map(function (other) { return other.id === monitor.id }),
+        })
+    })
+    return result
+}
+
+// A layout value in words, for the tiles, Prefs and change errors
+function label(state, value, tr) {
+    if (value === "extend")
+        return tr("displays.extended")
+    if (value === "clone")
+        return tr("displays.mirrored")
+    if (value === "only:main")
+        return tr("displays.mainOnly")
+    if (typeof value === "string" && value.indexOf("only:") === 0) {
+        var monitor = find(state, value.slice(5))
+        return monitor ? tr("displays.only").arg(displayName(state, monitor)) : tr("displays.notConnected")
+    }
+    return tr("displays.custom")
+}
+
+// The layout in use, for the accessible label
+function layoutName(state, tr) {
+    if (!isObject(state))
+        return tr("displays.reading")
+    var on = activeMonitors(state)
+    if (state.layout === "extend")
+        return tr("displays.extended")
+    if (state.layout === "clone")
+        return tr("displays.mirrored")
+    if (state.layout === "single" && on.length === 1)
+        return tr("displays.only").arg(displayName(state, on[0]))
+    return tr("displays.custom")
+}
+
+// "only:main" as the main display's own value; "" for a monitor that isn't connected or a value that's no layout
+function resolve(state, value) {
+    if (value === "extend" || value === "clone")
+        return value
+    if (value === "only:main") {
+        var main = mainMonitor(state)
+        return main ? "only:" + main.id : ""
+    }
+    if (typeof value === "string" && value.indexOf("only:") === 0)
+        return find(state, value.slice(5)) ? value : ""
+    return ""
+}
+
+// The two layouts the right click swaps between, from the saved values. When a saved value names a monitor that
+// isn't connected, the default pair
+function swapPair(state, first, second) {
+    var a = resolve(state, typeof first === "string" ? first : DEFAULT_FIRST)
+    var b = resolve(state, typeof second === "string" ? second : DEFAULT_SECOND)
+    if (a !== "" && b !== "")
+        return { first: a, second: b }
+    return { first: resolve(state, DEFAULT_FIRST), second: resolve(state, DEFAULT_SECOND) }
+}
+
+// Where a right click goes: the second of the pair while the first is in use, otherwise the first. layout is ""
+// when there's nowhere to go: one monitor, or a pair that only leads to the layout in use
+function swapTarget(state, first, second) {
+    if (monitorsOf(state).length < 2)
+        return ""
+    var pair = swapPair(state, first, second)
+    var now = current(state)
+    var target = now === pair.first ? pair.second : pair.first
+    return target === now ? "" : target
+}
+
+// The two Prefs entries for the right click's pair, each with a choice for every layout on offer now
+function prefsItems(state, tr) {
+    var choices = [
+        { value: "extend", label: tr("displays.extended") },
+        { value: "clone", label: tr("displays.mirrored") },
+        { value: "only:main", label: tr("displays.mainOnly") },
+    ]
+    monitorsOf(state).forEach(function (monitor) {
+        choices.push({ value: "only:" + monitor.id, label: tr("displays.only").arg(displayName(state, monitor)) })
+    })
+    return [
+        { label: tr("displays.swapFirst"), key: "swapFirst", type: "choice", default: DEFAULT_FIRST,
+          choices: choices },
+        { label: tr("displays.swapSecond"), key: "swapSecond", type: "choice", default: DEFAULT_SECOND, choices: choices },
+    ]
+}
+
+// A switch's layout: the monitors on once this one is turned on or off, extended. "" when none would be left on
+function customLayout(state, id, on) {
+    var ids = monitorsOf(state)
+        .filter(function (monitor) { return monitor.id === id ? on : monitor.active })
+        .map(function (monitor) { return monitor.id })
+    return ids.length === 0 ? "" : "custom:" + ids.join(",")
+}
+
+// The popup's line when a switch fails
+function switchError(state, layout, tr) {
+    if (typeof layout === "string" && layout.indexOf("custom:") === 0)
+        return tr("displays.switchMonitorFailed")
+    return tr("displays.switchLayoutFailed").arg(label(state, layout, tr))
+}
+
+function resolutionLabel(width, height) {
+    return width + " × " + height
+}
+
+// The Resolution drop-down: each resolution once, largest first, the monitor's own marked as recommended
+function modeTable(display, tr) {
+    if (!isObject(display) || !Array.isArray(display.modes))
+        return []
+    var native = isObject(display.native) ? display.native : null
+    return display.modes.slice()
+        .sort(function (a, b) { return b.width * b.height - a.width * a.height || b.width - a.width })
+        .map(function (entry) {
+            var recommended = native !== null && entry.width === native.width && entry.height === native.height
+            return {
+                value: entry.width + "x" + entry.height,
+                width: entry.width,
+                height: entry.height,
+                rates: entry.rates,
+                label: recommended ? tr("displays.recommended").arg(resolutionLabel(entry.width, entry.height))
+                    : resolutionLabel(entry.width, entry.height),
+                recommended: recommended,
+            }
+        })
+}
+
+// A refresh rate as Windows Settings writes it: a whole-number rate one below another on the list is the NTSC rate,
+// that one over 1.001 (59 is 59.94 Hz next to 60)
+function rateLabel(rate, rates) {
+    if (Array.isArray(rates) && rates.indexOf(rate + 1) >= 0)
+        return Math.round((rate + 1) / 1.001 * 100) / 100 + " Hz"
+    return rate + " Hz"
+}
+
+// The rate to use after picking a resolution: the current one when it's offered, otherwise the highest
+function rateFor(entry, currentRate) {
+    if (!isObject(entry) || !Array.isArray(entry.rates) || entry.rates.length === 0)
+        return 0
+    return entry.rates.indexOf(currentRate) >= 0 ? currentRate : entry.rates[0]
+}
+
+function modeLabel(width, height, rate, rates, tr) {
+    return tr("displays.modeAtRate").arg(resolutionLabel(width, height)).arg(rateLabel(rate, rates))
+}
+
+function orientations(tr) {
+    return [
+        { value: 0, label: tr("displays.landscape") },
+        { value: 90, label: tr("displays.portrait") },
+        { value: 180, label: tr("displays.landscapeFlipped") },
+        { value: 270, label: tr("displays.portraitFlipped") },
+    ]
+}
+
+function orientationLabel(degrees, tr) {
+    var list = orientations(tr)
+    for (var i = 0; i < list.length; i++) {
+        if (list[i].value === degrees)
+            return list[i].label
+    }
+    return list[0].label
+}
+
+// Which parts of a monitor card's Display settings show: the section for a monitor that's on and reported its
+// settings, HDR where it's supported, and the main display button on any other monitor
+function controlsFor(monitor) {
+    var display = isObject(monitor) ? monitor.display : null
+    var on = isObject(display) && monitor.active === true
+    return { settings: on, hdr: on && display.hdrSupported === true, makeMain: on && monitor.main !== true }
+}
+
+// DisplayBrightness reports -1 for an unreadable control. Zero is a valid reading.
+function levelControls(monitor, handle, brightness, contrast) {
+    const matches = monitor.active && handle !== 0 && handle === monitor.hmonitor
+    const validLevel = value => Number.isInteger(value) && value >= 0 && value <= 100
+    // This model reports a DDC/CI brightness range and accepts writes without changing the panel brightness.
+    const ignoresBrightness = /^SAM727E(?:-|$)/i.test(monitor.id)
+    return {
+        brightness: matches && !ignoresBrightness && validLevel(brightness),
+        contrast: matches && validLevel(contrast)
+    }
+}
+
+// A pending change's countdown at the time now (milliseconds): whole seconds left, and whether it ran out
+function pendingState(pending, now) {
+    if (!isObject(pending) || typeof pending.deadline !== "number")
+        return { active: false, seconds: 0, expired: false }
+    return {
+        active: true,
+        seconds: Math.max(0, Math.ceil((pending.deadline - now) / 1000)),
+        expired: now >= pending.deadline,
+    }
+}
+
+// Whether the helper refused Keep or Revert only because the change had already ended (its timer, or the other button,
+// got there first), which needs no error line
+function refusalIsQuiet(errorOutput) {
+    return String(errorOutput === undefined || errorOutput === null ? "" : errorOutput)
+        .indexOf("No change is waiting for Keep") !== -1
+}
+
+// The popup's line when Windows refuses a resolution, refresh rate or rotation
+function settingError(label, tr) {
+    return tr("displays.settingFailed").arg(label)
+}
+
+if (typeof module !== "undefined")
+    module.exports = { parseState, errorText, refusalIsQuiet, monitorsOf, activeMonitors, displayName,
+        subtitle, current, tiles, label, layoutName, swapPair, swapTarget, prefsItems, customLayout, switchError,
+        resolutionLabel, modeTable, rateLabel, rateFor, modeLabel, orientations, orientationLabel, controlsFor,
+        pendingState, levelControls, settingError, displayOf }

@@ -1,0 +1,8 @@
+{
+  "id": "scartoni.felidbar",
+  "type": "config",
+  "title": "Felidbar",
+  "description": "A compact bar for any screen edge, with adaptive colors, customizable pill groups and a bilingual setup guide.",
+  "version": 1,
+  "released": "2026-12-18"
+}
