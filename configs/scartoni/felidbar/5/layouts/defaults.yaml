@@ -1,0 +1,50 @@
+update_check: true
+theme: felidbar
+
+bars:
+  primary-bar:
+    layout: top-bar
+    screens:
+      - "*"
+    edge: top
+    align: center
+    length: "100%"
+    thickness: 38
+    margin:
+      top: 0
+      left: 0
+      bottom: 0
+      right: 0
+    reserve_space: true
+    always_on_top: false
+    hide_on_fullscreen: false
+    auto_hide: never
+    backdrop: false
+    animation:
+      type: slide
+      duration: 300
+    widgets:
+      left:
+        - ControlCenter
+        - Notes
+        - Todo
+        - local.clipboardhistory
+        - Wallpapers
+        # yasb-disabled: - Bluetooth
+        # yasb-disabled: - Displays
+        - KomorebiLayout
+        - KomorebiWorkspaces
+        - QuickLaunch
+        - ActiveWindow
+      center:
+        - Weather
+        - Clock
+      right:
+        - AudioVisualizer
+        - Media
+        - Volume
+        - Systray
+        - HardwareMonitor
+        - SystemUpdates
+        - Notifications
+        - PowerMenu

@@ -1,0 +1,5 @@
+singleton CardPreferences 1.0 CardPreferences.qml
+RoundedImage 1.0 RoundedImage.qml
+QuickTileService 1.0 QuickTileService.qml
+NightLightService 1.0 NightLightService.qml
+ClipboardService 1.0 ClipboardService.qml
