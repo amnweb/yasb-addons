@@ -1,0 +1,4 @@
+singleton DisplaysState 1.0 DisplaysState.qml
+Displays 1.0 Displays.qml
+DisplaysSection 1.0 DisplaysSection.qml
+PrefsReader 1.0 PrefsReader.qml
