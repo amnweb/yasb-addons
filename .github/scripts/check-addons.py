@@ -276,12 +276,20 @@ def create_labels() -> None:
         gh("label", "create", name, "--color", color, "--description", description, "--force")
 
 
-def open_issues() -> dict[str, dict]:
+def open_issues(*filters: str) -> dict[str, dict]:
     """The open issues the bot opened for broken addons, by addon id."""
-    issues = json.loads(
-        gh("issue", "list", "--state", "open", "--author", BOT, "--limit", "1000", "--json", "number,title,body")
-    )
+    fields = ("--limit", "1000", "--json", "number,title,body")
+    issues = json.loads(gh("issue", "list", "--state", "open", "--author", BOT, *filters, *fields))
     return {issue["title"].removeprefix(TITLE): issue for issue in issues if issue["title"].startswith(TITLE)}
+
+
+def broken_versions() -> dict[str, int]:
+    """The open issue of each version labeled incompatible, by id@version."""
+    return {
+        f"{addon_id}@{reported[1]}": issue["number"]
+        for addon_id, issue in open_issues("--label", "incompatible").items()
+        if (reported := REPORTED_VERSION.search(issue["body"]))
+    }
 
 
 def update_issues(results: dict[str, tuple[Path, str | None]]) -> None:

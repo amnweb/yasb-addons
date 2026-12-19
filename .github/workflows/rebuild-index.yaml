@@ -8,14 +8,16 @@ on:
       - 'layouts/**'
       - 'configs/**'
       - 'disabled.json'
+  # The issues of broken addons are in index.json too
+  issues:
+    types: [closed, reopened, labeled, unlabeled]
+  workflow_run:
+    workflows: ['Check addons with YASB']
+    types: [completed]
   workflow_dispatch:
 
 env:
   PYTHON_VERSION: '3.15'
-
-concurrency:
-  group: rebuild-index
-  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -24,7 +26,12 @@ permissions:
 jobs:
   index:
     name: Rebuild index.json
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[broken-addon]:')
     runs-on: ubuntu-latest
+    # On the job, so a run skipped for another issue never replaces a waiting one
+    concurrency:
+      group: rebuild-index
+      cancel-in-progress: false
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -34,7 +41,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
+      - name: Close the issues of fixed addons
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python .github/scripts/check-addons.py --released
+
       - name: Build index.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           python .github/scripts/build-index.py
 
@@ -50,10 +67,3 @@ jobs:
             git pull --rebase origin main
             git push
           fi
-
-      - name: Close the issues of fixed addons
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          python .github/scripts/check-addons.py --released

@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 
@@ -20,7 +21,15 @@ def read_previews(assets: Path) -> list[str]:
     return [path.name for path in previews]
 
 
-def read_addon(addon: Path, kind: str, disabled: dict[str, str]) -> dict | None:
+def read_issues() -> dict[str, int]:
+    spec = importlib.util.spec_from_file_location("check_addons", Path(__file__).with_name("check-addons.py"))
+    assert spec is not None and spec.loader is not None
+    check_addons = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check_addons)
+    return check_addons.broken_versions()
+
+
+def read_addon(addon: Path, kind: str, disabled: dict[str, str], issues: dict[str, int]) -> dict | None:
     folders = sorted(
         (path for path in addon.iterdir() if path.is_dir() and path.name.isdigit()), key=lambda p: int(p.name)
     )
@@ -40,6 +49,8 @@ def read_addon(addon: Path, kind: str, disabled: dict[str, str]) -> dict | None:
             version["releaseNotesUrl"] = url
         if reason := disabled.get(f"{addon_id}@{folder.name}"):
             version["disabled"] = reason
+        if issue := issues.get(f"{addon_id}@{folder.name}"):
+            version["issue"] = issue
         versions.append(version)
     entry = {
         "id": addon_id,
@@ -60,11 +71,12 @@ def read_addon(addon: Path, kind: str, disabled: dict[str, str]) -> dict | None:
 
 def main() -> None:
     disabled = json.loads(DISABLED.read_text(encoding="utf-8")) if DISABLED.is_file() else {}
+    issues = read_issues()
     addons = [
         entry
         for folder, kind in TYPES.items()
         for addon in sorted(Path(folder).glob("*/*"))
-        if addon.is_dir() and (entry := read_addon(addon, kind, disabled)) is not None
+        if addon.is_dir() and (entry := read_addon(addon, kind, disabled, issues)) is not None
     ]
     addons.sort(key=lambda entry: entry["id"])
     index = {"disabled": disabled[ALL], "addons": addons} if disabled.get(ALL) else {"addons": addons}

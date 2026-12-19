@@ -70,6 +70,7 @@ def test_a_command_that_cant_be_read_says_why(text: str, message: str):
 
 
 def test_disable_and_enable_change_disabled_json_and_the_index(repository: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(build_index, "read_issues", dict)
     assert _command('/addons disable amnweb.todo@2 "Loses tasks"', monkeypatch) == (
         0,
         "✅ Version 2 of `amnweb.todo` is disabled: Loses tasks\n\nYASB sees it in a few minutes.\n",

@@ -217,6 +217,22 @@ def test_an_issue_closes_once_a_newer_version_is_out_or_the_addon_is_removed(
     ]
 
 
+def test_a_version_is_broken_while_its_issue_is_open_and_labeled_incompatible(monkeypatch: pytest.MonkeyPatch):
+    open_issues = [
+        {"number": 88, "title": "[broken-addon]: amnweb.orbit", "body": "@amnweb, version 3 of amnweb.orbit has"},
+        {"number": 89, "title": "[broken-addon]: amnweb.todo", "body": "No version"},
+    ]
+    calls: list[tuple[str, ...]] = []
+
+    def gh(*args: str, body: str | None = None) -> str:
+        calls.append(args)
+        return json.dumps(open_issues)
+
+    monkeypatch.setattr(check_addons, "gh", gh)
+    assert check_addons.broken_versions() == {"amnweb.orbit@3": 88}
+    assert calls[0][4:8] == ("--author", "github-actions[bot]", "--label", "incompatible")
+
+
 def test_a_list_type_links_the_docs_page_of_the_service_that_has_it(tmp_path: Path):
     src = tmp_path / "src"
     (tmp_path / "docs" / "services").mkdir(parents=True)
