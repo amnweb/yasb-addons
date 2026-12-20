@@ -1,0 +1,39 @@
+# YASB 3.0 PondOS-inspired Sidebar Configuration
+# Available PondOS themes: north, hazel, wisteria
+
+update_check: true
+theme: wisteria
+
+bars:
+  pond-sidebar:
+    layout: pond
+    screens:
+      - '*'
+    edge: left
+    thickness: 48
+    margin:
+      top: 4
+      left: 4
+      bottom: 4
+      right: 4
+    always_on_top: true
+    hide_on_fullscreen: true
+    auto_hide: never
+    reserve_space: true
+    backdrop: true
+    widgets:
+      top:
+        - PondClock
+        - PondWeather
+        - PondMinimap
+        - PondMedia
+        - PondLyrics
+        - PondObs
+        - PondTodo
+        - PondNotifications
+      bottom:
+        - PondBluetoothBattery
+        - PondQuickBar
+        - PondSystem
+        - PondGpu
+        - PondControls
