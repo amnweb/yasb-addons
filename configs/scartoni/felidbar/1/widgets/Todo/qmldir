@@ -1,0 +1,3 @@
+singleton TodoStore 1.0 TodoStore.qml
+Todo 1.0 Todo.qml
+TaskRow 1.0 TaskRow.qml
