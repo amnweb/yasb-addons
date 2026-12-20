@@ -1,0 +1,5 @@
+- Added PondBluetoothBattery widget to monitor connected Bluetooth device battery levels
+- Added PondLyrics widget with synced lyrics popup and instrumental indicator
+- Stopped PondMinimap from retrying leopardwm-cli.exe every 3 seconds when LeopardWM is not installed
+- Updated PondClock, PondWeather, PondMedia, PondNotifications, PondControls, SettingsWindow, and WifiStackPopup
+- Updated config.yaml, pond.qml layout, and pond_wallpaper.ps1 script
