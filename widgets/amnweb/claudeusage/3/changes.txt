@@ -1,0 +1,10 @@
+- Fixed the token counts, which could be more than twice too high
+- Tokens stay counted when Claude Code deletes its old logs
+- Added a token chart by hour, day or month, with a color for each model
+- Added support for plans without a 5-hour limit, and for usage credits
+- Improved the popup, with all limits side by side and fewer colors
+- Limit colors now follow Anthropic's own warnings
+- The bar shows the limit that applies to you right now
+- Cache reads are no longer part of the token totals, set countCacheRead to true to add them back
+- Limits are checked every 5 minutes, and the popup says when a check fails
+- Removed the Session tab
