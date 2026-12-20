@@ -588,6 +588,28 @@
       ]
     },
     {
+      "id": "scartoni.felidbar",
+      "type": "config",
+      "author": "scartoni",
+      "title": "Felidbar",
+      "description": "A compact bar for any screen edge, with adaptive colors, customizable pill groups and a bilingual setup guide.",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-19",
+          "sha256": "4f84d42b8331a030953091a5d30d590d575fe9ffeecb2c8f49ce41f145985882"
+        }
+      ]
+    },
+    {
       "id": "video-nomad.lhm",
       "type": "widget",
       "author": "video-nomad",
