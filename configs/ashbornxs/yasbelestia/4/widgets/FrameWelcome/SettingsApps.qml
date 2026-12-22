@@ -1,0 +1,58 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+
+// The guide's Apps & taskbar settings: the app bar, the bottom panel and Windows' taskbar
+ColumnLayout {
+    id: apps
+
+    // The guide (FrameWelcome): its colours, checks and functions
+    required property var guide
+
+    component Setting: SettingCard {
+        guide: apps.guide
+    }
+
+    spacing: 8
+
+    Setting {
+        title: qsTr("App bar")
+        description: qsTr("Your favourite apps, then the other open ones, one icon per app: in the bottom panel or under the workspaces. Click to switch (again to minimize), middle-click for a new one, drag a favourite to move it, right-click for more.")
+        key: "appBar"
+        options: [{ id: "launcher", name: qsTr("Bottom panel") }, { id: "side", name: qsTr("Under the workspaces") }]
+    }
+    Setting {
+        title: qsTr("Favourites")
+        description: qsTr("The apps you pinned, with their dividers and icons. Off shows only the open apps.")
+        key: "appBarFavorites"
+    }
+    Setting {
+        title: qsTr("Open apps")
+        description: qsTr("The open apps that aren't favourites, after them. Off shows only the favourites.")
+        key: "appBarOpen"
+    }
+    Setting {
+        visible: ThemeSettings.appBar === "launcher"
+        title: qsTr("Bottom panel")
+        description: qsTr("What the bottom edge's middle opens. + (at the row's end on hover) pins an app to the favourites; drag one to move it, right-click it to change its icon, add a divider or unpin it.")
+        key: "bottomPanel"
+        options: [{ id: "launcher", name: qsTr("Launcher") }, { id: "favorites", name: qsTr("Favourites") }, { id: "both", name: qsTr("Both") }]
+    }
+    Setting {
+        title: qsTr("Open the launcher on hover")
+        description: qsTr("Besides a click on the bottom edge's middle and %1.").arg(apps.guide.keyText(ThemeSettings.launcherHotkey))
+        key: "launcherOnHover"
+    }
+    // The frame takes the taskbar's place
+    Setting {
+        title: qsTr("Windows' taskbar")
+        description: qsTr("The frame takes its place. Shown, it sits over the frame's bottom edge and hides the launcher's corner; hiding itself, it still comes up at the screen's edge; hidden, it's gone while YASB runs, and comes back when YASB stops.")
+        value: ThemeSettings.hideTaskbar ? "hidden" : apps.guide.taskbarAutoHide ? "auto" : "shown"
+        options: [{ id: "shown", name: qsTr("Shown") }, { id: "auto", name: qsTr("Hides itself") }, { id: "hidden", name: qsTr("Hidden") }]
+        onPicked: id => {
+            ThemeSettings.set("hideTaskbar", id === "hidden")
+            apps.guide.runTaskbar(id === "hidden" ? "" : id === "auto" ? "on" : "off", id === "hidden" ? "on" : "off")
+        }
+    }
+}

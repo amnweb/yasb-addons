@@ -1,0 +1,18 @@
+- Works with the newest YASB: the account comes from its User service, Bluetooth from its new device list and the fonts load from where they were installed
+- A new wallpaper picker drawn on the screen over a bar joined to the bottom one: angled slices in a strip, a grid, a wall that keeps each picture's shape or a honeycomb, with a search, favourites, filters by folder, by Wallpaper Engine and your pictures and by main colour, renaming and deleting your picture files, and each wallpaper on every screen or the one you pick
+- Wallhaven's pictures in the picker, to set or save with yours, filtered by category, sorting, ratio, smallest size and colour, sharp once you stop on one and kept on disk
+- The guide's settings choose the picker's layout and the transition YASB plays when a picture is set, from its circle, diamond, split, zoom, hyperspeed and sweep
+- Notification pop-ups slide out of the corner where the top bar meets the side, joined to both
+- With a wallpaper per screen, the colours come from the main screen's
+- Favourite apps under the launcher: pin apps with the + at the end, drag them into order, split them with dividers, give them your own icons or unpin them with a right-click; the guide's settings show the launcher, the favourites or both
+- An agenda in the clock's calendar: your own events with times, repeats, reminders and colours, Google's or any calendar from its iCal link, .ics files in and out, and a dot on the clock before an event
+- Your disks on the performance page, a card each like the processor's, in drive letter order: the space used in a ring that opens the disk, the read and write speed, health, temperature, data written and hours on once the sensors are installed again
+- The media page, redone: a spinning cover ringed by the music, a wavy progress bar to drag, the time left or the length with a click, and lyrics that keep with the song
+- The calendar, notes, power menu, tray, komorebi, notifications and quick settings panels join the bar they open from
+- A yasbelestia menu on the bars' right-click, with the guide, the settings and what's new
+- One app bar: the favourites and then the other open apps, with a dot for their windows, in the launcher's panel or under the workspaces, with or without either; the old app bar's pinned apps stay after the favourites
+- Windows' taskbar can be hidden for good while YASB runs, so it no longer comes up at the screen's edge, and comes back when YASB stops
+- The dashboard's overview, redone: a strip with a greeting, the time and date in Windows' language and the weather with the next hours, a calendar that changes month with the wheel or arrows beside what's coming up from your agenda and the holidays, the CPU, memory and GPU in small rings over the network and Claude's limits, and what's playing with its cover
+- The guide's settings in six sections, each setting where you'd look for it
+- Setting a picture no longer starts Wallpaper Engine when it isn't running, and waits for it to let go of the desktop when it is
+- The Pomodoro timer keeps its state in YASB's data folder, and the dashboard's Claude limits follow the newest Claude Usage addon, from amnweb's latest versions

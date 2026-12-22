@@ -1,0 +1,76 @@
+[
+  {
+    "version": 4,
+    "date": "2026-12-20",
+    "changes": [
+      "Works with the newest YASB: the account comes from its User service, Bluetooth from its new device list and the fonts load from where they were installed",
+      "A new wallpaper picker drawn on the screen over a bar joined to the bottom one: angled slices in a strip, a grid, a wall that keeps each picture's shape or a honeycomb, with a search, favourites, filters by folder, by Wallpaper Engine and your pictures and by main colour, renaming and deleting your picture files, and each wallpaper on every screen or the one you pick",
+      "Wallhaven's pictures in the picker, to set or save with yours, filtered by category, sorting, ratio, smallest size and colour, sharp once you stop on one and kept on disk",
+      "The guide's settings choose the picker's layout and the transition YASB plays when a picture is set, from its circle, diamond, split, zoom, hyperspeed and sweep",
+      "Notification pop-ups slide out of the corner where the top bar meets the side, joined to both",
+      "With a wallpaper per screen, the colours come from the main screen's",
+      "Favourite apps under the launcher: pin apps with the + at the end, drag them into order, split them with dividers, give them your own icons or unpin them with a right-click; the guide's settings show the launcher, the favourites or both",
+      "An agenda in the clock's calendar: your own events with times, repeats, reminders and colours, Google's or any calendar from its iCal link, .ics files in and out, and a dot on the clock before an event",
+      "Your disks on the performance page, a card each like the processor's, in drive letter order: the space used in a ring that opens the disk, the read and write speed, health, temperature, data written and hours on once the sensors are installed again",
+      "The media page, redone: a spinning cover ringed by the music, a wavy progress bar to drag, the time left or the length with a click, and lyrics that keep with the song",
+      "The calendar, notes, power menu, tray, komorebi, notifications and quick settings panels join the bar they open from",
+      "A yasbelestia menu on the bars' right-click, with the guide, the settings and what's new",
+      "One app bar: the favourites and then the other open apps, with a dot for their windows, in the launcher's panel or under the workspaces, with or without either; the old app bar's pinned apps stay after the favourites",
+      "Windows' taskbar can be hidden for good while YASB runs, so it no longer comes up at the screen's edge, and comes back when YASB stops",
+      "The dashboard's overview, redone: a strip with a greeting, the time and date in Windows' language and the weather with the next hours, a calendar that changes month with the wheel or arrows beside what's coming up from your agenda and the holidays, the CPU, memory and GPU in small rings over the network and Claude's limits, and what's playing with its cover",
+      "The guide's settings in six sections, each setting where you'd look for it",
+      "Setting a picture no longer starts Wallpaper Engine when it isn't running, and waits for it to let go of the desktop when it is",
+      "The Pomodoro timer keeps its state in YASB's data folder, and the dashboard's Claude limits follow the newest Claude Usage addon, from amnweb's latest versions"
+    ]
+  },
+  {
+    "version": 3,
+    "date": "2026-12-07",
+    "changes": [
+      "Workspaces from GlazeWM and LeopardWM as well as komorebi",
+      "Without a window manager, the workspaces are Windows' virtual desktops, or nothing, as the guide's settings choose",
+      "Right-click an app in the app bar or the active window for its memory, processes, start and file, what it offers, such as a private window in browsers, Windows Terminal's profiles or File Explorer's folders, its windows to switch to or close, and buttons to pin it, open its folder, close it or end all its processes",
+      "Tray icons in the panel have a pin to put them on the bar",
+      "komorebi's Reload restarts it, so it reads its configuration again, and the guide's settings choose what starts and stops with it: whkd, masir or komorebi-bar",
+      "An app bar under the workspaces, off until it's turned on in the guide's settings",
+      "The utilities panel has a control centre like Windows' quick settings in place of the notifications: tiles for Wi-Fi, Bluetooth, do not disturb, the microphone, dark mode, recording, keeping awake and a screenshot, and the battery; the notifications stay in their own panel",
+      "The notifications panel shows each app's newest notification over a stack that opens to the rest, a dismiss button on every card, middle-click to dismiss, a notice while do not disturb is on, and links to Windows' notification settings",
+      "Notification pop-ups from an app already showing one take its card and count them, and a middle click puts one away",
+      "The utilities panel lists updates from Windows Update, winget and Scoop to install or skip, and the theme's own, which updates through yasbc after it backs up the config folder",
+      "The sound panel has each app's volume, the output and microphone devices behind their current one, and sliders that also scroll",
+      "komorebi's panel lists whkd's hotkeys by category, with a filter, keys drawn as keycaps, and buttons to edit whkdrc and restart whkd, from amnweb's WHKD Hotkeys addon",
+      "The guide's settings, redone: sections in a sidebar, and each setting on a card that says what it does, with switches for what's on or off",
+      "Settings for the workspaces' icons, hiding empty workspaces, opening the launcher on hover and how long notification pop-ups stay",
+      "Panels use less memory while closed",
+      "The performance page shows the temperature, clock, voltage and power of Intel and AMD processors and of NVIDIA, AMD and Intel graphics, through LibreHardwareMonitor's library with PawnIO; reinstall it from the guide's extras",
+      "The weather page changes its place from a pencil beside it",
+      "The calendars mark the public holidays of your country, from Windows' region, with their names",
+      "The guide's settings change the theme's shortcuts, recorded by pressing the keys, and can give the dashboard one",
+      "The colour scheme and dark or light mode moved from the utilities panel to the guide's settings, where they apply as soon as they're picked",
+      "Settings, notes, tasks and the holidays it fetched are kept in YASB's data folder for the theme, %LOCALAPPDATA%\\YASB\\data, the colour scheme with the other settings, and the old files move there once"
+    ]
+  },
+  {
+    "version": 2,
+    "date": "2026-12-02",
+    "changes": [
+      "A new welcome guide, with pictures of where each panel is and animations",
+      "The fonts install themselves on the first start, without administrator rights",
+      "The frame is on the main screen by default; the guide's settings put it on every screen",
+      "Settings for YASB's update check and for hiding the taskbar on its own, which the frame needs",
+      "The komorebi button hides when komorebi isn't installed",
+      "The Pomodoro's buttons stay inside the utilities panel"
+    ]
+  },
+  {
+    "version": 1,
+    "date": "2026-12-01",
+    "changes": [
+      "A welcome guide on first start, with a check of what the theme needs and its settings, and these notes after each update",
+      "Notes and tasks with dates, priorities and reminders, from the top edge's right end",
+      "A small player under the top edge, pinned from the dashboard's Media page, which now shows the player app",
+      "The CPU temperature on the dashboard on AMD Ryzen, with PawnIO",
+      "Covers that failed to load right after starting are asked for again"
+    ]
+  }
+]
