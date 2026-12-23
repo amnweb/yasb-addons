@@ -177,6 +177,22 @@
       ]
     },
     {
+      "id": "amnweb.komorebicontrol",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "Komorebi Control",
+      "description": "Shows komorebi's layout on the bar, with a popup to change it, pause tiling, and start, stop or reload komorebi",
+      "cover": "cover.png",
+      "previews": [],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-23",
+          "sha256": "e95c55123406e8e5bad2c9b1a6398a0b271c2c8678d915380a5666c411a29056"
+        }
+      ]
+    },
+    {
       "id": "amnweb.neobrutal",
       "type": "config",
       "author": "amnweb",
@@ -418,8 +434,7 @@
         {
           "version": 3,
           "released": "2026-12-07",
-          "sha256": "e70ec02846c2c210df24a6bcc4d46fa97f11991a3c0101805880a09f7ba4fbd0",
-          "issue": 88
+          "sha256": "e70ec02846c2c210df24a6bcc4d46fa97f11991a3c0101805880a09f7ba4fbd0"
         },
         {
           "version": 4,
