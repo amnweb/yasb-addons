@@ -1,0 +1,5 @@
+- Added PondCustomComponents with customizable analog/digital clocks and telemetry widgets
+- Added PondDownloads widget to monitor active downloads
+- Added app pinning support in PondMinimap
+- Removed standalone PondSystem and PondGpu widgets in favor of the new custom components
+- Updated SettingsWindow, pond.qml layout, config.yaml margins, and existing Pond widgets
