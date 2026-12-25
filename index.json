@@ -671,6 +671,11 @@
           "version": 2,
           "released": "2026-12-20",
           "sha256": "0bdc8c856ae8aff45851a9eb456742f8599e03e9c65a7e8898119cd5ee783649"
+        },
+        {
+          "version": 3,
+          "released": "2026-12-24",
+          "sha256": "aa17f0f0ae96d1bfe154ecd2fe1b88c915756b7d33aaadabbd571f3211f70b97"
         }
       ],
       "homepage": "https://github.com/yuvynn/LittlePond"
