@@ -1,0 +1,15 @@
+- Active Window pill with app icon and quick Minimize/Close actions.
+- Performance Monitor drawer for CPU, GPU, memory, network and uptime.
+- Word-synced lyrics, with line-synced and plain text fallback.
+- Media visualizer presets and sensitivity, scrolling titles and smoother player animations.
+- User profile header in the Control Center; each detail can be hidden in Settings.
+- Reorderable quick tiles, a notification limit and per-app notification muting.
+- Bar and popup style settings: spacing, padding, height, border, fonts, icon sizes and corner radius.
+- Wallpaper transition styles and duration.
+- Screen selection for the Control Center, Notes & Todo and Performance Monitor.
+- Battery power modes now use YASB's built-in service.
+- More consistent animations and hover colors in dark and light themes.
+- Fixed: Wallpaper Accent no longer turns blue on black, white or gray wallpapers.
+- Fixed "Clear all notifications".
+- Fixed: bar widgets now keep their Left/Center/Right position after a restart.
+- Removed the SimplyEnter command palette and its Alt+Space shortcut.

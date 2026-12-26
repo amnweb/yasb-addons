@@ -1,0 +1,6 @@
+singleton PomodoroTimer 1.0 PomodoroTimer.qml
+singleton FocusTimers 1.0 FocusTimers.qml
+PowerActionButton 1.0 PowerActionButton.qml
+PowerPage 1.0 PowerPage.qml
+WifiPage 1.0 WifiPage.qml
+BluetoothPage 1.0 BluetoothPage.qml
