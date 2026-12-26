@@ -556,8 +556,14 @@
           "version": 3,
           "released": "2026-12-14",
           "sha256": "6f107737ae37cae6775d5e6e2534e62d7cbe406a50a390cb9269e977222e3bc5"
+        },
+        {
+          "version": 4,
+          "released": "2026-12-26",
+          "sha256": "729be44a6f696920686e5e688b0e7f66367f135ad86e02f7331cea0908666c5a"
         }
-      ]
+      ],
+      "homepage": "https://github.com/byvineet/simplybar"
     },
     {
       "id": "markox92.orrery",
