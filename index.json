@@ -439,7 +439,8 @@
         {
           "version": 4,
           "released": "2026-12-20",
-          "sha256": "4e3dfcbff91a79813c564a48bb973ffe18370b3153b8abcd1690d4a9a9260556"
+          "sha256": "4e3dfcbff91a79813c564a48bb973ffe18370b3153b8abcd1690d4a9a9260556",
+          "issue": 157
         }
       ]
     },
@@ -703,7 +704,8 @@
         {
           "version": 3,
           "released": "2026-12-24",
-          "sha256": "aa17f0f0ae96d1bfe154ecd2fe1b88c915756b7d33aaadabbd571f3211f70b97"
+          "sha256": "aa17f0f0ae96d1bfe154ecd2fe1b88c915756b7d33aaadabbd571f3211f70b97",
+          "issue": 158
         }
       ],
       "homepage": "https://github.com/yuvynn/LittlePond"
