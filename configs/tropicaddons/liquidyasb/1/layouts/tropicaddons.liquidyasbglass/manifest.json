@@ -1,0 +1,8 @@
+{
+  "id": "tropicaddons.liquidyasbglass",
+  "type": "layout",
+  "title": "LiquidYASB Glass Bar",
+  "description": "A floating horizontal glass bar with optical highlights that docks when a window is maximized.",
+  "version": 1,
+  "released": "2026-12-25"
+}

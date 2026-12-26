@@ -1,0 +1,7 @@
+# Third-party notices
+
+- This preset includes adaptations of YASB 3 widgets (including Clock, Brightness, CPU, Memory, Notifications, PowerMenu, Systray, Volume and Wallpapers). YASB and its predecessor are credited in the unmodified [upstream license](https://github.com/amnweb/yasb/blob/main/LICENSE), included as `LICENSES/YASB-MIT.txt`. The control-center design has YASB community add-on lineage; the [addons repository license](https://github.com/amnweb/yasb-addons/blob/main/LICENSE) is preserved as `LICENSES/YASB-Addons-MIT.txt`.
+- The full preset's **Material Symbols Rounded**, version 2.978, is © 2026 Google LLC. `assets/MaterialSymbolsRounded.ttf` is the unmodified font from Google's [material-design-icons / variablefont](https://github.com/google/material-design-icons/tree/master/variablefont), renamed only on disk. Git blob: `ff99804f914a1db645bcf066dafa9449d9196f8d`. [Apache License 2.0](https://github.com/google/material-design-icons/blob/master/LICENSE) is included as `LICENSES/Material-Symbols-Apache-2.0.txt` in the full preset. The layout alone contains no font.
+- Segoe UI and Segoe Fluent Icons are referenced from Windows only; no Microsoft font or YASB executable is redistributed. No personal wallpaper, generated wallpaper derivative, screenshot, ChatGPT session or backup is included.
+
+- LiquidYASB's original contributions are distributed under the MIT License (see LICENSE). Third-party components retain their respective licenses.
