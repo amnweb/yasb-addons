@@ -636,6 +636,28 @@
       ]
     },
     {
+      "id": "tropicaddons.liquidyasb",
+      "type": "config",
+      "author": "tropicaddons",
+      "title": "LiquidYASB",
+      "description": "A macOS Liquid Glass-inspired theme for YASB 3.0 with wallpaper-adaptive glass effects, fluid animations and a Control Center.",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png",
+        "preview-5.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-25",
+          "sha256": "a8a6b02b67718ae59e45ffd693d544c86c1570d93fd3577cf72f7cbd47f9db76"
+        }
+      ]
+    },
+    {
       "id": "video-nomad.lhm",
       "type": "widget",
       "author": "video-nomad",
