@@ -1,0 +1,5 @@
+singleton ControlBus 1.0 ControlBus.qml
+singleton OnlineStatus 1.0 OnlineStatus.qml
+SbGlyph 1.0 SbGlyph.qml
+SbIconButton 1.0 SbIconButton.qml
+SbPillSwitch 1.0 SbPillSwitch.qml

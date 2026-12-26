@@ -49,6 +49,12 @@ def test_a_zip_with_files_at_its_root_keeps_them_there():
     assert sorted(files) == ["Clock.qml", "icons/clock.svg"]
 
 
+@pytest.mark.parametrize("name", [".gitignore", "icons/.gitignore", ".gitattributes", ".git/HEAD", "icons/.git/HEAD"])
+def test_git_files_are_left_out(name: str):
+    files = process_addon.read_zip(_zip({name: b"", "Clock.qml": b"Item {}", "icons/clock.svg": b"<svg/>"}))
+    assert sorted(files) == ["Clock.qml", "icons/clock.svg"]
+
+
 @pytest.mark.parametrize(
     ("files", "message"),
     [

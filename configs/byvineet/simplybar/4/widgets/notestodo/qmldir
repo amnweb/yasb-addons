@@ -1,0 +1,3 @@
+module notestodo
+singleton NotesTodoStore 1.0 NotesTodoStore.qml
+NotesTodo 1.0 NotesTodo.qml
