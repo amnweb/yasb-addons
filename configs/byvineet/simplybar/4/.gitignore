@@ -1,0 +1,19 @@
+# Local runtime & user-specific files
+*.log
+*.tmp
+*.bak
+user-settings.json
+
+# Optional third-party executables (not bundled)
+matugen/*.exe
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+.env*
+__pycache__/
+*.zip
