@@ -441,6 +441,11 @@
           "released": "2026-12-20",
           "sha256": "4e3dfcbff91a79813c564a48bb973ffe18370b3153b8abcd1690d4a9a9260556",
           "issue": 157
+        },
+        {
+          "version": 5,
+          "released": "2026-12-26",
+          "sha256": "6e09504a16cc84d4e2295502509abffd421d135d3e0c4997c95c4a02fd3b31ac"
         }
       ]
     },
