@@ -19,6 +19,8 @@ TYPES = {"Widget": "widgets", "Theme": "themes", "Layout": "layouts", "Config": 
 FOLDER_TYPES = {folder: kind for kind, folder in TYPES.items()}
 MANIFEST = "manifest.json"
 CONFIG = "config.yaml"
+# With these, Git would leave the addon's files out of the pull request or not show what is in them
+GIT_FILES = {".git", ".gitattributes", ".gitignore"}
 # What a config folder holds that YASB makes, or that is not part of the config
 LEFT_OUT_FOLDERS = {"__pycache__", ".git", "dumps"}
 LEFT_OUT_FILES = ("*.log", "*.log.*")
@@ -129,6 +131,8 @@ def read_zip(data: bytes) -> dict[str, bytes]:
         name = info.filename.replace("\\", "/")
         if name.startswith("/") or ":" in name or ".." in PurePosixPath(name).parts:
             raise SubmissionError(f"The ZIP file has a path outside its folder: {info.filename}")
+        if GIT_FILES.intersection(PurePosixPath(name.lower()).parts):
+            continue
         try:
             files[name] = archive.read(info)
         except RuntimeError, NotImplementedError, OSError, zipfile.BadZipFile:
