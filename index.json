@@ -344,6 +344,27 @@
       ]
     },
     {
+      "id": "amnweb.showkeys",
+      "type": "widget",
+      "author": "amnweb",
+      "title": "Show Keys",
+      "description": "Keystroke visualizer that shows the shortcuts you press on the screen",
+      "cover": "cover.png",
+      "previews": [
+        "preview-1.png",
+        "preview-2.png",
+        "preview-3.png",
+        "preview-4.png"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "released": "2026-12-28",
+          "sha256": "893fb19991162ae54630f2b453dd1fd9dfbd0f79f1a84aa4c557424854ffe1d5"
+        }
+      ]
+    },
+    {
       "id": "amnweb.todo",
       "type": "widget",
       "author": "amnweb",
@@ -708,8 +729,7 @@
         {
           "version": 3,
           "released": "2026-12-24",
-          "sha256": "aa17f0f0ae96d1bfe154ecd2fe1b88c915756b7d33aaadabbd571f3211f70b97",
-          "issue": 158
+          "sha256": "aa17f0f0ae96d1bfe154ecd2fe1b88c915756b7d33aaadabbd571f3211f70b97"
         },
         {
           "version": 4,
