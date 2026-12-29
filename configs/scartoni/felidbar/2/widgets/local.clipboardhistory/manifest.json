@@ -1,0 +1,8 @@
+{
+  "id": "local.clipboardhistory",
+  "type": "widget",
+  "title": "Área de transferência",
+  "description": "Histórico nativo da área de transferência do Windows, com busca e miniaturas.",
+  "version": 1,
+  "released": "2026-12-08"
+}

@@ -1,0 +1,2 @@
+PreferenceFile 1.0 PreferenceFile.qml
+singleton PreferenceMigration 1.0 PreferenceMigration.qml

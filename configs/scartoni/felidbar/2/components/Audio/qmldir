@@ -1,0 +1,3 @@
+AudioWheel 1.0 AudioWheel.qml
+AudioWheelLevel 1.0 AudioWheelLevel.qml
+singleton SharedOutput 1.0 SharedOutput.qml

@@ -1,0 +1,8 @@
+singleton CardPreferences 1.0 CardPreferences.qml
+CardEditor 1.0 CardEditor.qml
+PairingForm 1.0 PairingForm.qml
+CenterButton 1.0 CenterButton.qml
+CenterNote 1.0 CenterNote.qml
+RoundedImage 1.0 RoundedImage.qml
+QuickTileService 1.0 QuickTileService.qml
+NightLightService 1.0 NightLightService.qml

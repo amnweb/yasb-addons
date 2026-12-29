@@ -1,0 +1,2 @@
+singleton BluetoothState 1.0 BluetoothState.qml
+BluetoothPairing 1.0 BluetoothPairing.qml

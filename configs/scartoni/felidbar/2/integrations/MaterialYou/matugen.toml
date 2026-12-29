@@ -1,0 +1,10 @@
+[config]
+caching = false
+source_color_index = 0
+
+# Preserve the meaning of success and warning while harmonizing both with the image.
+[config.custom_colors]
+success = { color = "#3b8249", blend = true }
+warning = { color = "#a46b00", blend = true }
+
+[templates]
