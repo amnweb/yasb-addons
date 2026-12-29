@@ -1,0 +1,6 @@
+singleton NotesStore 1.0 NotesStore.qml
+singleton TodoStore 1.0 TodoStore.qml
+NotesAndTasks 1.0 NotesAndTasks.qml
+TasksPage 1.0 TasksPage.qml
+TaskRow 1.0 TaskRow.qml
+SelectionMenuHandler 1.0 SelectionMenuHandler.qml

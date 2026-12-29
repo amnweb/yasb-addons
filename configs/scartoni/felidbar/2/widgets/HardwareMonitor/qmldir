@@ -1,0 +1,6 @@
+singleton IndicatorPreferences 1.0 IndicatorPreferences.qml
+singleton HardwareInventory 1.0 HardwareInventory.qml
+HardwareSettings 1.0 HardwareSettings.qml
+IndicatorIcon 1.0 IndicatorIcon.qml
+NetworkDetails 1.0 NetworkDetails.qml
+PerformanceDetails 1.0 PerformanceDetails.qml

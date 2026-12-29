@@ -1,0 +1,8 @@
+- Felidbar now runs along the top of the screen, in Classic or Pills style, with optional floating margins. Settings offers to restore your previous widget order and visibility after an update.
+- Apply layout changes directly to config.yaml from Settings. Felidbar checks for external edits before writing and asks before restoring a saved layout.
+- Open the calendar from the clock or the forecast from the temperature. Add read-only iCalendar subscriptions, see recurring events and join meetings from the calendar.
+- Switch between Notes and Tasks in one panel while keeping their data separate. Notes save automatically, and long tasks can expand.
+- Customize Control Center, manage Wi-Fi, Bluetooth, displays and power settings, and toggle the on-screen keyboard. Wi-Fi form edits survive scrolling.
+- Enable Show Keys by amnweb under Settings > Shortcuts. It is off by default and remembers your choice, shortcut, position and duration. It uses a local PowerShell reader while enabled, without saving or sending keystrokes.
+- Choose a list or compact grid for tray icons, pin lyrics, and use native GPU and drive monitoring. If you used a physical disk ID, select your main drive by letter.
+- Improved tooltips, contrast, popup controls and settings recovery. The active window icon stays in place when you hide the title.
