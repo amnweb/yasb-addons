@@ -1,0 +1,5 @@
+module Widgets.Workspaces
+Workspaces 1.0 Workspaces.qml
+GlazewmPanel 1.0 GlazewmPanel.qml
+WsChip 1.0 WsChip.qml
+WsStrip 1.0 WsStrip.qml

@@ -1,0 +1,27 @@
+singleton ControlBus 1.0 ControlBus.qml
+singleton OnlineStatus 1.0 OnlineStatus.qml
+SbGlyph 1.0 SbGlyph.qml
+SbIconButton 1.0 SbIconButton.qml
+SbPillSwitch 1.0 SbPillSwitch.qml
+SbDragHandle 1.0 SbDragHandle.qml
+SbArrangeBox 1.0 SbArrangeBox.qml
+SbBarArrange 1.0 SbBarArrange.qml
+SbSlidingHighlight 1.0 SbSlidingHighlight.qml
+SbPrefRows 1.0 SbPrefRows.qml
+SbEmptyState 1.0 SbEmptyState.qml
+SbSlider 1.0 SbSlider.qml
+SbDropdown 1.0 SbDropdown.qml
+SbHotkey 1.0 SbHotkey.qml
+SbHotkeyPicker 1.0 SbHotkeyPicker.qml
+singleton HotkeyHub 1.0 HotkeyHub.qml
+SbCard 1.0 SbCard.qml
+SbRow 1.0 SbRow.qml
+SbToolTip 1.0 SbToolTip.qml
+SbRollingText 1.0 SbRollingText.qml
+SbMenu 1.0 SbMenu.qml
+SbButton 1.0 SbButton.qml
+SbTileEditor 1.0 SbTileEditor.qml
+SbWidgetTray 1.0 SbWidgetTray.qml
+SbBarGroups 1.0 SbBarGroups.qml
+SbSectionList 1.0 SbSectionList.qml
+SbAccentPicker 1.0 SbAccentPicker.qml
