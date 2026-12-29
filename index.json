@@ -587,6 +587,11 @@
           "version": 4,
           "released": "2026-12-26",
           "sha256": "729be44a6f696920686e5e688b0e7f66367f135ad86e02f7331cea0908666c5a"
+        },
+        {
+          "version": 5,
+          "released": "2026-12-29",
+          "sha256": "2ec882a1beae90acf39951b64e1e12b674b326fd65e3609701bc6d825f7782ae"
         }
       ],
       "homepage": "https://github.com/byvineet/simplybar"
