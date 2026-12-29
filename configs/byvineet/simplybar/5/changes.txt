@@ -1,0 +1,41 @@
+Added:
+- Workspaces widget for Komorebi and GlazeWM, with window icons, hover titles and a layout switcher (Komorebi).
+- Custom accent colors: enter a hex code or use the built-in color picker. Text on the accent switches between light and dark to stay readable.
+- Arrange mode: drag bar widgets, join them into shared pills, and reorder or hide Control Center sections and their items.
+- Control Center media player in Compact, Card or Cover style.
+- More quick tiles, including Keep awake, Lock PC, Task Manager, screen recording, Cast and Mute speakers, with tile size and Compact density options.
+- Hot Corners: Shift + scroll actions, new track, audio output and workspace actions, and an option to pause in fullscreen.
+- Font choice, animation speed and Reduce motion.
+- Keyboard shortcuts for more widgets, applied as soon as you change them.
+- Live window preview in the Active Window popup; click it to bring the window forward.
+- More display options for the clock, weather, media, battery, connectivity, system tray and Performance Monitor.
+- A choice of line under your name: date, email, your own text or none.
+- Drops, Dive and Transform wallpaper transitions.
+
+Changed:
+- Redesigned the Control Center, with a bento layout, vertical or horizontal sliders, and new Wi-Fi and Bluetooth pages with animated action menus, sliding tabs and right-click menus.
+- Redesigned the calendar popup with Day, Upcoming, Holidays and Clocks tabs.
+- Redesigned the setup wizard. The Look step now sets the theme, accent color, opacity and animation speed, with changes applied live.
+- Replaced the six preset accent colors with Auto, hex entry and a color picker. A previously chosen preset is kept.
+- Reorganized Settings, with search, a resizable window and a reset option for each widget.
+- Redesigned Pomodoro. Timer accepts hours, minutes and seconds and can be extended while running; Stopwatch can count up from a chosen time.
+- Added rolling digits, new sliders, and consistent empty states, type sizes and corner radii.
+- Raised the limits to 500 notes and 200 tasks, with a warning as you approach them.
+- Restore default settings now asks for confirmation and keeps your city, events, world clocks, muted apps and wallpaper folder.
+- Deleting a task now takes two clicks.
+- Side-by-side Connectivity and Sound and display sections now move together.
+
+Fixed:
+- Lyrics and holiday loading no longer hang when a server does not respond.
+- An unreadable image no longer blocks wallpaper color pre-caching.
+- Restore default settings no longer fails with an error.
+- Unreadable settings and notes files are now backed up before defaults are saved.
+- Restored the hourly forecast and rain reading for the Windows-located city.
+- Removed a doubled temperature unit on the bar.
+- Corrected the holiday country after a reset.
+- Stopped battery alerts repeating across multiple monitors.
+- Fixed reset for the wallpaper icon and Notes width.
+
+Removed:
+- Minimize and Close buttons in the Active Window popup.
+- Click to copy on the clock and calendar.
