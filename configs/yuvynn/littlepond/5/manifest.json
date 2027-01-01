@@ -1,0 +1,9 @@
+{
+  "id": "yuvynn.littlepond",
+  "type": "config",
+  "title": "LittlePond",
+  "description": "A YASB 3.0 sidebar theme inspired by Pond (bflycomputer/pond-interface).",
+  "version": 5,
+  "released": "2027-01-01",
+  "homepage": "https://github.com/yuvynn/LittlePond"
+}

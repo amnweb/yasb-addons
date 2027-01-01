@@ -1,0 +1,22 @@
+Highlight
+- Adds an integrated Quick Launch app launcher (Alt+Space by default) with customizable search scopes, Winget package indexing, and usage-based sorting.
+- Adds a live Key Overlay that displays real-time keystrokes on screen with a configurable hotkey.
+- Adds an auto-appearing Screenshot widget that previews newly captured screenshots with quick re-copy and drag-and-drop support.
+- Adds an Editorial Weather card to the Custom Components catalog.
+- Improves the sidebar transition animation when switching between expanded and compact modes, making width and card-stack resizing noticeably smoother.
+- Adds configurable sidebar/screen idle fade behavior, selectable Terminal Indicator loader styles (Square, Hourglass, Sprout, and Flower), and shared install/update status cards.
+- Streamlines widget organization and ensures generated wallpapers, thumbnails, and runtime settings stay strictly inside the addon's data directory.
+
+Added
+- Quick Launch: Floating app launcher with folder scopes, Winget support, and usage tracking.
+- Key Overlay: Live on-screen keystroke display toggled by a customizable hotkey.
+- Screenshot Widget: Auto-surfacing screenshot preview card with instant re-copy and drag-and-drop.
+- Idle Fade & Loader Variants: Automatic sidebar dimming on idle and four selectable terminal indicator styles in Settings.
+- Install & Update Indicators: Live install, download, and update progress cards in the sidebar.
+- Editorial Weather: New editorial-style weather component in Custom Components.
+- New Theme: Wind is a new theme that tries to imitate the acrylic material from Windows 11, supports dark, and light mode.
+
+Fixed
+- Fixes missing muted color styling in the sidebar theme palette across widgets.
+- Fixes generated dynamic wallpapers and thumbnails being written outside the addon's data directory for full YASB Addons compliance.
+- Fixes layout spacing, slot mapping, and YASB 3.0 compatibility across Clock, Lyrics, Settings, and sidebar startup.
