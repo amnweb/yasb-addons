@@ -1,0 +1,10 @@
+- New Now playing widget: a record on the bar that turns with the music, and a panel with the cover, the position and the last covers
+- New Weather, Notes and Focus widgets: the next hours and the week, check lists, focus rounds, timers and alarms
+- The calendar has events with reminders, yearly days, week numbers and the public holidays of your country
+- The Control Center is yours to arrange: add, remove, move and resize controls
+- New settings on the bar: move and hide widgets by dragging, and set size, darkness, colour, font and motion
+- On the first start it asks for one of three arrangements
+- New look for the glass: rounder panels with a lit edge and a soft shadow, clear over windows and darker on bright backgrounds so text stays readable
+- The bar sleeps while a game or video fills the screen, and animations no longer run at the full rate of a fast display
+- High contrast, reduced motion, 12-hour clock and a bar at the bottom edge
+- The update replaces config.yaml. If you keep your own, add Weather, Notes, Media and Focus to its widgets

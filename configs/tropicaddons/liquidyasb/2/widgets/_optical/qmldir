@@ -1,0 +1,3 @@
+singleton Motion Motion.qml
+singleton Edge Edge.qml
+TileRim 1.0 TileRim.qml

@@ -1,0 +1,23 @@
+# LiquidYASB full config.
+theme: optical-glass
+bars:
+  primary-bar:
+    layout: tropicaddons.liquidyasbglass
+    screens: ["*"]
+    edge: top
+    thickness: 34
+    margin:
+      top: 0
+      left: 0
+      right: 0
+      bottom: 0
+    reserve_space: true
+    # Auto Hide slides the bar over maximized and full-screen windows, so it must be topmost.
+    always_on_top: true
+    # With Auto Hide off, full-screen videos and games still cover the bar.
+    hide_on_fullscreen: true
+    backdrop: true
+    widgets:
+      left: [Weather, ActiveWindow, Notes]
+      center: [Clock]
+      right: [Media, Systray, Cpu, Memory, Wallpapers, Focus, Brightness, Volume, Notifications, ControlCenter, PowerMenu]
