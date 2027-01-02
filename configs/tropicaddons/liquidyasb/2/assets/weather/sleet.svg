@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb01f"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f2cf73"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdbe8"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3ced9"/><stop offset="1" stop-color="#93a3b3"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c1"/><stop offset="1" stop-color="#6d7f92"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffad1f"/></linearGradient>
+</defs><path transform="translate(4 3) scale(1.06)" d="M13 32 A11 11 0 0 1 11.6 10.1 A14.5 14.5 0 0 1 39 9.2 A11.6 11.6 0 0 1 40.4 32 Z" fill="url(#c)"/><line x1="20.4" y1="45" x2="17" y2="57" stroke="#4aa8ff" stroke-width="5.4" stroke-linecap="round"/><line x1="33.00" y1="47.00" x2="33.00" y2="59.00" stroke="#a9e2ff" stroke-width="3" stroke-linecap="round"/><line x1="38.20" y1="50.00" x2="27.80" y2="56.00" stroke="#a9e2ff" stroke-width="3" stroke-linecap="round"/><line x1="38.20" y1="56.00" x2="27.80" y2="50.00" stroke="#a9e2ff" stroke-width="3" stroke-linecap="round"/><line x1="50.4" y1="45" x2="47" y2="57" stroke="#4aa8ff" stroke-width="5.4" stroke-linecap="round"/></svg>
